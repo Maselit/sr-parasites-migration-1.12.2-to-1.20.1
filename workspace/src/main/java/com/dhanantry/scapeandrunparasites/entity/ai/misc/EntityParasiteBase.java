@@ -23,7 +23,7 @@ import java.util.ArrayList;
  */
 public abstract class EntityParasiteBase extends Monster {
     protected double killcount = 0.0;
-    public Object summonV = null;
+    public com.dhanantry.scapeandrunparasites.entity.ai.EntityAIVenkrolSummon summonV = null;
     public int countNeraby(int id) { return 1; }
     public void setNearbyNonConted(int id) { }
     public void setNerabyLocked(int id) { }
@@ -143,6 +143,22 @@ public abstract class EntityParasiteBase extends Monster {
     public int getIdleTime() { return this.noActionTime; }
     public int getAttackCooldownAni() { return this.attackCooldown; }
     public void setAttackCooldownAni(int i) { this.attackCooldown = i; }
+
+    // Animation accessors used by the 1.20.1 entity models.
+    public float getLeft() { return 0.0f; }
+    public float getRight() { return 0.0f; }
+    public float getAttackTimer() { return (float) this.attackCooldown; }
+    public float getAttackTimerM() { return (float) this.attackCooldown; }
+    public float getAttackTimerR() { return (float) this.attackCooldown; }
+    public boolean getBack() { return false; }
+    public float getBurrowTimer() { return 0.0f; }
+    public boolean getBurrowed() { return this.getParasiteStatus() == 3; }
+    public boolean getOpen() { return false; }
+    public float getHead() { return 0.0f; }
+    public boolean getFlyingState() { return false; }
+    public float getaaa() { return 0.0f; }
+    public int shakingC() { return 0; }
+    public net.minecraft.world.entity.Entity getTargetedEntity() { return this.getTarget(); }
     public float getMiniDamage() { return this.MiniDamage; }
     public int getLLeap() { return this.liquidLeap; }
     public void doSpecialSkill(byte id) { /* TODO */ }

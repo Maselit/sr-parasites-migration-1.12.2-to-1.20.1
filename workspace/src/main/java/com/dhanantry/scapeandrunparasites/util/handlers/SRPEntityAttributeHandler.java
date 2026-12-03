@@ -76,6 +76,7 @@ public class SRPEntityAttributeHandler {
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYVENKROLSII.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityVenkrolSII.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYVENKROLSIII.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityVenkrolSIII.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYVENKROLSIV.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityVenkrolSIV.createAttributes().build());
+        event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYVENKROLSV.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityVenkrolSV.createAttributes().build());
         // pure
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYALAFHA.get(), com.dhanantry.scapeandrunparasites.entity.monster.pure.EntityAlafha.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYANGED.get(), com.dhanantry.scapeandrunparasites.entity.monster.pure.EntityAnged.createAttributes().build());

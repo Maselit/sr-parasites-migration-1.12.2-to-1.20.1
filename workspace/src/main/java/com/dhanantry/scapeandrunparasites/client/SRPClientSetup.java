@@ -127,6 +127,7 @@ public class SRPClientSetup {
         event.registerEntityRenderer(SRPEntities.ENTITYVENKROLSII.get(), (net.minecraft.client.renderer.entity.EntityRendererProvider) (ctx -> new RenderVenkrolSII(ctx)));
         event.registerEntityRenderer(SRPEntities.ENTITYVENKROLSIII.get(), (net.minecraft.client.renderer.entity.EntityRendererProvider) (ctx -> new RenderVenkrolSIII(ctx)));
         event.registerEntityRenderer(SRPEntities.ENTITYVENKROLSIV.get(), (net.minecraft.client.renderer.entity.EntityRendererProvider) (ctx -> new RenderVenkrolSIV(ctx)));
+        event.registerEntityRenderer(SRPEntities.ENTITYVENKROLSV.get(), (net.minecraft.client.renderer.entity.EntityRendererProvider) (ctx -> new RenderVenkrolSV(ctx)));
         event.registerEntityRenderer(SRPEntities.ENTITYVESTA.get(), (net.minecraft.client.renderer.entity.EntityRendererProvider) (ctx -> new RenderVesta(ctx)));
         event.registerEntityRenderer(SRPEntities.ENTITYWAVE.get(), (net.minecraft.client.renderer.entity.EntityRendererProvider) (ctx -> new RenderWave(ctx)));
         event.registerEntityRenderer(SRPEntities.ENTITYWAVESHOCK.get(), (net.minecraft.client.renderer.entity.EntityRendererProvider) (ctx -> new RenderWaveShock(ctx)));

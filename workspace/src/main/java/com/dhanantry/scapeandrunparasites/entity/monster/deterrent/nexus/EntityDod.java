@@ -14,16 +14,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 
 public class EntityDod extends EntityPDispatcher {
-    public int totalP;
-    public int[] mobID;
-    public int[] mobPT;
-    public byte stage;
-    public int pointCap;
-    public double pointReduction;
-    public double chanceLearn;
-    public double chanceLearnFire;
-    public int DamageTypeCap;
-    public double buried = 0.1;
 
     public EntityDod(EntityType<? extends EntityDod> type, Level level) {
         super(type, level);

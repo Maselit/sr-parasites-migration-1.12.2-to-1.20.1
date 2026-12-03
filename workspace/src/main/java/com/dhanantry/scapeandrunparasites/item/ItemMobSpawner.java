@@ -170,7 +170,7 @@ public class ItemMobSpawner extends ItemBase {
             } else if (this.name.equals("venkrolsiv") && SRPConfigSystems.rsEnabled) {
                 entity = SRPEntities.ENTITYVENKROLSIV.get().create(worldIn);
             } else if (this.name.equals("venkrolsv") && SRPConfigSystems.rsEnabled) {
-                entity = new EntityVenkrolSV(null, worldIn);
+                entity = SRPEntities.ENTITYVENKROLSV.get().create(worldIn);
             } else if (this.name.equals("nak") && SRPConfigSystems.rsEnabled) {
                 entity = SRPEntities.ENTITYNAK.get().create(worldIn);
             } else if (this.name.equals("leem") && SRPConfigSystems.rsEnabled) {

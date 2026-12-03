@@ -52,7 +52,6 @@ public abstract class EntityPDispatcher extends com.dhanantry.scapeandrunparasit
     public double buriedT = 0.0;
 
     public boolean canChangeVariant = false;
-    public Object summonV = null;
 
     public EntityPDispatcher(Level level) {
         super(level);

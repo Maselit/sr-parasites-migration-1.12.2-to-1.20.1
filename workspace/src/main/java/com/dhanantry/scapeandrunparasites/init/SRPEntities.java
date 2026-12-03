@@ -132,6 +132,8 @@ public class SRPEntities {
         SRPMain.ENTITIES.register("beckon_siii", () -> EntityType.Builder.of(EntityVenkrolSIII::new, MobCategory.MONSTER).sized(0.9F, 1.9F).build("beckon_siii"));
     public static final RegistryObject<EntityType<EntityVenkrolSIV>> ENTITYVENKROLSIV =
         SRPMain.ENTITIES.register("beckon_siv", () -> EntityType.Builder.of(EntityVenkrolSIV::new, MobCategory.MONSTER).sized(0.9F, 1.9F).build("beckon_siv"));
+    public static final RegistryObject<EntityType<EntityVenkrolSV>> ENTITYVENKROLSV =
+        SRPMain.ENTITIES.register("beckon_sv", () -> EntityType.Builder.of(EntityVenkrolSV::new, MobCategory.MONSTER).sized(1.0F, 8.8F).build("beckon_sv"));
     public static final RegistryObject<EntityType<EntityDodT>> ENTITYDODT =
         SRPMain.ENTITIES.register("dispatcherten", () -> EntityType.Builder.of(EntityDodT::new, MobCategory.MONSTER).sized(0.9F, 1.9F).build("dispatcherten"));
     public static final RegistryObject<EntityType<EntityDod>> ENTITYDOD =

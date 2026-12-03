@@ -15,13 +15,10 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 
 public class EntityVenkrol extends EntityPStationaryArchitect {
-    public EntityAIVenkrolSummon summonV;
-    public double buriedT = 2.6;
-    public float body = 0.0f;
-    public int topParticles = 0;
 
     public EntityVenkrol(EntityType<? extends EntityVenkrol> type, Level level) {
         super(type, level);
+        this.buriedT = 2.6;
         this.totalP = SRPConfigMobs.venkrolTotalActiveMobs;
         this.mobID = new int[this.totalP + SRPConfigMobs.venkrollimit];
         this.mobPT = new int[this.totalP + SRPConfigMobs.venkrollimit];
@@ -70,34 +67,11 @@ public class EntityVenkrol extends EntityPStationaryArchitect {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide && this.topParticles > 0 && this.tickCount % 10 == 0) {
-            // spawn particles (stubbed)
-        }
-        if (this.getParasiteStatus() == 0) {
-            this.setBODY(0.04f);
-        } else {
-            this.setBODY(-0.04f);
-        }
-    }
-
-    public void setBODY(float in) {
-        in += this.body;
-        if (in > 0.6f) in = 0.6f;
-        if (in < 0.0f) in = 0.0f;
-        this.body = in;
-    }
-
-    public float getBODY() {
-        return this.body;
-    }
-
-    public int getHitStatus() {
-        return 0;
     }
 
     @Override
     public boolean getCanSpawnHere() {
-        return true;
+        return super.getCanSpawnHere();
     }
 
     public float getBombDamage() {
