@@ -235,7 +235,7 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityTerla>> ENTITYTERLA =
         SRPMain.ENTITIES.register("anc_overlord", () -> EntityType.Builder.of(EntityTerla::new, MobCategory.MONSTER).sized(0.9F, 1.9F).build("anc_overlord"));
     public static final RegistryObject<EntityType<EntityDropPod>> ENTITYDROPPOD =
-        SRPMain.ENTITIES.register("anc_pod", () -> EntityType.Builder.of(EntityDropPod::new, MobCategory.MISC).sized(0.5F, 0.5F).build("anc_pod"));
+        SRPMain.ENTITIES.register("anc_pod", () -> EntityType.Builder.<EntityDropPod>of(EntityDropPod::new, MobCategory.MISC).sized(0.5F, 0.5F).build("anc_pod"));
     public static final RegistryObject<EntityType<EntityOroncoTen>> ENTITYORONCOTEN =
         SRPMain.ENTITIES.register("anc_dreadnaut_ten", () -> EntityType.Builder.of(EntityOroncoTen::new, MobCategory.MONSTER).sized(0.9F, 1.9F).build("anc_dreadnaut_ten"));
     public static final RegistryObject<EntityType<EntityProjectilePullball>> ENTITYPROJECTILEPULLBALL =
@@ -275,7 +275,7 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityToxicCloud>> ENTITYTOXICCLOUD =
         SRPMain.ENTITIES.register("cloudtoxic", () -> EntityType.Builder.of(EntityToxicCloud::new, MobCategory.MISC).sized(0.9F, 1.9F).build("cloudtoxic"));
     public static final RegistryObject<EntityType<EntityBiomass>> ENTITYBIOMASS =
-        SRPMain.ENTITIES.register("biomass", () -> EntityType.Builder.of(EntityBiomass::new, MobCategory.MONSTER).sized(0.9F, 1.9F).build("biomass"));
+        SRPMain.ENTITIES.register("biomass", () -> EntityType.Builder.<EntityBiomass>of(EntityBiomass::new, MobCategory.MONSTER).sized(0.9F, 1.9F).build("biomass"));
     public static final RegistryObject<EntityType<EntityGore>> ENTITYGORE =
         SRPMain.ENTITIES.register("gore", () -> EntityType.Builder.of(EntityGore::new, MobCategory.MISC).sized(0.5F, 0.5F).build("gore"));
     public static final RegistryObject<EntityType<EntityTendril>> ENTITYTENDRIL =

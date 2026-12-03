@@ -10,7 +10,12 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 
 public class EntityOronco extends EntityParasiteBase {
-    public EntityOronco(EntityType<? extends EntityOronco> type, Level level) { super(type, level); }
+    public EntityOronco(EntityType<? extends EntityOronco> type, Level level) {
+        super(type, level);
+        // 1.12.2: EntityOronco extends EntityPAncient y fija type = 62. Ese
+        // byte viaja al EntityDropPod (setOwner) para decidir que invoca al caer.
+        this.type = (byte) 62;
+    }
     @Override public int getParasiteIDRegister() { return 24; }
     @Override protected void registerGoals() { this.targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(this)); }
     public static AttributeSupplier.Builder createAttributes() {

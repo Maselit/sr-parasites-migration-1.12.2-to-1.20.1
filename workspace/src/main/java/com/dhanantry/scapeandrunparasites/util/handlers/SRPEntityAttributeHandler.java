@@ -24,6 +24,7 @@ public class SRPEntityAttributeHandler {
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYWYMO.get(), com.dhanantry.scapeandrunparasites.entity.monster.primitive.EntityWymo.createAttributes().build());
         // biomass/tendril/wave (EntityParasiteBase subclasses)
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYBIOMASS.get(), com.dhanantry.scapeandrunparasites.entity.monster.EntityBiomass.createAttributes().build());
+        event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYDROPPOD.get(), com.dhanantry.scapeandrunparasites.entity.projectile.EntityDropPod.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYTENDRIL.get(), com.dhanantry.scapeandrunparasites.entity.monster.EntityTendril.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYWAVE.get(), com.dhanantry.scapeandrunparasites.entity.monster.EntityWave.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYWAVESHOCK.get(), com.dhanantry.scapeandrunparasites.entity.monster.EntityWaveShock.createAttributes().build());

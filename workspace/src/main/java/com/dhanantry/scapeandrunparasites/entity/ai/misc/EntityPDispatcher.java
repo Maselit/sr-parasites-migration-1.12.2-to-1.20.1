@@ -17,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 
-public abstract class EntityPDispatcher extends com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityParasiteBase {
+public abstract class EntityPDispatcher extends com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityParasiteBase implements EntityCanSummon {
     // Dispatcher (Dod) fields
     protected ArrayList<String> mobNameId = new ArrayList<>();
     protected int crude;
