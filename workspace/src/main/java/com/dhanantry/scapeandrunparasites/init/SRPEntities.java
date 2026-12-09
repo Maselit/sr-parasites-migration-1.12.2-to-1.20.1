@@ -257,7 +257,7 @@ public class SRPEntities {
     public static final RegistryObject<EntityType<EntityThrowableAntiInfestedBlock>> ENTITYTHROWABLEANTIINFESTEDBLOCK =
         SRPMain.ENTITIES.register("antiinfestedblock", () -> EntityType.Builder.of(EntityThrowableAntiInfestedBlock::new, MobCategory.MISC).sized(0.5F, 0.5F).build("antiinfestedblock"));
     public static final RegistryObject<EntityType<EntityProjectileBiomass>> ENTITYPROJECTILEBIOMASS =
-        SRPMain.ENTITIES.register("biomassball", () -> EntityType.Builder.of(EntityProjectileBiomass::new, MobCategory.MISC).sized(0.5F, 0.5F).build("biomassball"));
+        SRPMain.ENTITIES.register("biomassball", () -> EntityType.Builder.<EntityProjectileBiomass>of(EntityProjectileBiomass::new, MobCategory.MISC).sized(0.5F, 0.5F).build("biomassball"));
     public static final RegistryObject<EntityType<EntityProjectileDragonE>> ENTITYPROJECTILEDRAGONE =
         SRPMain.ENTITIES.register("missile", () -> EntityType.Builder.of(EntityProjectileDragonE::new, MobCategory.MISC).sized(0.5F, 0.5F).build("missile"));
     public static final RegistryObject<EntityType<EntityProjectileElviaBall>> ENTITYPROJECTILEELVIABALL =

@@ -5,19 +5,24 @@ import com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityPStationaryArchit
 import com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.dhanantry.scapeandrunparasites.entity.monster.EntityBiomass;
 import com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityVenkrol;
+import com.dhanantry.scapeandrunparasites.entity.monster.primitive.EntityCanra;
 import com.dhanantry.scapeandrunparasites.entity.projectile.EntityDropPod;
+import com.dhanantry.scapeandrunparasites.entity.projectile.EntityProjectileBiomass;
 import com.dhanantry.scapeandrunparasites.init.SRPBlocks;
 import com.dhanantry.scapeandrunparasites.util.config.SRPConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
@@ -232,6 +237,176 @@ public class ParasiteEventEntity {
             return;
         }
         world.explode(source, x, y, z, strength, isSmoking, Level.ExplosionInteraction.MOB);
+    }
+
+    /**
+     * Port de spawnFromList (1.12.2): elige una entrada aleatoria
+     * "modid:entidad" (o "modid:entidad;chance") y la invoca en la posicion
+     * del invocador.
+     */
+    public static void spawnFromList(Entity entityin, String[] out, LivingEntity target) {
+        if (entityin == null || out == null || out.length == 0 || entityin.level().isClientSide) {
+            return;
+        }
+        Level world = entityin.level();
+        String[] entityC = out[world.random.nextInt(out.length)].split(";");
+        LivingEntity entityout = createEntityFromName(world, entityC[0]);
+        if (entityout == null) {
+            return;
+        }
+        entityout.copyPosition(entityin);
+        if (world instanceof ServerLevel serverLevel && entityout instanceof Mob mob) {
+            mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entityout.blockPosition()),
+                    MobSpawnType.MOB_SUMMONED, null, null);
+        }
+        world.addFreshEntity(entityout);
+        if (target != null && entityout instanceof Mob mob) {
+            mob.setTarget(target);
+        }
+    }
+
+    /**
+     * Port de spawnBiomassFromProjectile (1.12.2): paga los puntos al padre,
+     * lanza un {@link EntityProjectileBiomass} hacia el centro del objetivo y
+     * deja que el proyectil materialice la biomasa al impactar.
+     */
+    public static boolean spawnBiomassFromProjectile(EntityParasiteBase entityin, String[] out, LivingEntity target) {
+        if (entityin == null || out == null || out.length == 0 || entityin.level().isClientSide) {
+            return false;
+        }
+        if (!(entityin instanceof EntityCanSummon father)) {
+            return false;
+        }
+        Level world = entityin.level();
+        int index = world.random.nextInt(out.length);
+        int limit = 0;
+        while (true) {
+            if (index >= out.length) {
+                index = 0;
+                ++limit;
+            }
+            if (limit == 2) {
+                return false;
+            }
+            String entry = out[index];
+            if (entry != null && !entry.isEmpty()) {
+                String[] entityC = entry.split(";");
+                if (entityC.length < 3) {
+                    ++index;
+                    continue;
+                }
+                double chance;
+                int points;
+                try {
+                    chance = Double.parseDouble(entityC[1]);
+                    points = Integer.parseInt(entityC[2]);
+                } catch (NumberFormatException e) {
+                    ++index;
+                    continue;
+                }
+                if (world.random.nextDouble() <= chance) {
+                    if (father.getTotalParasites() - father.getActualParasites() < points) {
+                        ++index;
+                        continue;
+                    }
+                    if (target == null) {
+                        return false;
+                    }
+                    Vec3 look = entityin.getLookAngle();
+                    double d2 = target.getX() - (entityin.getX() + look.x);
+                    double d3 = target.getBoundingBox().minY + (double) (target.getBbHeight() / 2.0F)
+                            - (0.5D + entityin.getY() + (double) (entityin.getBbHeight() / 2.0F));
+                    double d4 = target.getZ() - (entityin.getZ() + look.z);
+                    EntityProjectileBiomass entityout =
+                            new EntityProjectileBiomass(world, entityin, d2, d3, d4);
+                    entityout.setPos(entityin.getX() + look.x,
+                            entityin.getY() + (double) entityin.getEyeHeight(Pose.STANDING) - 0.2D,
+                            entityin.getZ() + look.z);
+                    entityout.setParasite(entityC[0], points, 4);
+                    father.setActualParasites(points);
+                    father.addID(entityout.getId(), points);
+                    world.addFreshEntity(entityout);
+                    return true;
+                }
+            }
+            ++index;
+        }
+    }
+
+    /**
+     * Port de spawnBiomassFromVomit (1.12.2): crea una {@link EntityBiomass}
+     * delante del invocador, comprobando primero que el bloque destino sea aire.
+     */
+    public static boolean spawnBiomassFromVomit(EntityParasiteBase entityin, String[] out, LivingEntity target) {
+        if (entityin == null || out == null || out.length == 0 || entityin.level().isClientSide) {
+            return false;
+        }
+        if (!(entityin instanceof EntityCanSummon father)) {
+            return false;
+        }
+        Level world = entityin.level();
+        int index = world.random.nextInt(out.length);
+        int limit = 0;
+        while (true) {
+            if (index >= out.length) {
+                index = 0;
+                ++limit;
+            }
+            if (limit == 2) {
+                return false;
+            }
+            String entry = out[index];
+            if (entry != null && !entry.isEmpty()) {
+                String[] entityC = entry.split(";");
+                if (entityC.length < 3) {
+                    ++index;
+                    continue;
+                }
+                double chance;
+                int points;
+                try {
+                    chance = Double.parseDouble(entityC[1]);
+                    points = Integer.parseInt(entityC[2]);
+                } catch (NumberFormatException e) {
+                    ++index;
+                    continue;
+                }
+                if (world.random.nextDouble() <= chance) {
+                    if (father.getTotalParasites() - father.getActualParasites() < points) {
+                        ++index;
+                        continue;
+                    }
+                    EntityBiomass entityout = new EntityBiomass(world, entityin, target);
+                    entityout.moveTo(entityin.getX(), entityin.getY(), entityin.getZ(),
+                            entityin.getYRot(), entityin.getXRot());
+                    float yawVelocity = entityin.getYRot() - entityin.yRotO;
+                    float angle = entityin.getYRot() * ((float) Math.PI / 180.0F) - yawVelocity * 0.01F;
+                    float f19 = Mth.sin(angle);
+                    float f16 = Mth.cos(0.17453292F);
+                    float f4 = Mth.cos(angle);
+                    double spawnX = entityin.getX() + -1.0D * (double) (f19 * 3.0F * f16);
+                    double spawnY = entityin.getY() + (double) entityin.getEyeHeight(Pose.STANDING);
+                    double spawnZ = entityin.getZ() - -1.0D * (double) (f4 * 3.0F * f16);
+                    if (!world.getBlockState(BlockPos.containing(spawnX, spawnY, spawnZ)).isAir()) {
+                        entityout.discard();
+                        return false;
+                    }
+                    entityout.setPos(spawnX, spawnY, spawnZ);
+                    entityout.setYRot(entityin.getYRot());
+                    entityout.setFuse(80);
+                    entityout.setParasite(entityC[0], points);
+                    entityout.setSkin(entityin instanceof EntityCanra ? 5 : 6);
+                    father.setActualParasites(points);
+                    father.addID(entityout.getId(), points);
+                    if (entityin.isOnFire()) {
+                        entityout.setSecondsOnFire(8);
+                    }
+                    world.addFreshEntity(entityout);
+                    return true;
+                }
+            }
+            ++index;
+        }
     }
 
     public static boolean spawnBiomassFromBeckon(EntityParasiteBase self, int stage, net.minecraft.world.entity.LivingEntity target, boolean payfather, String[] ground, String[] air) {
