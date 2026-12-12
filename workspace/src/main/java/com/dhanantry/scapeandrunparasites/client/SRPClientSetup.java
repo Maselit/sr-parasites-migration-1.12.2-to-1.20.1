@@ -142,6 +142,36 @@ public class SRPClientSetup {
     }
 
     @SubscribeEvent
+    public static void clientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            registerBowProperties(com.dhanantry.scapeandrunparasites.init.SRPItems.weapon_bow.get());
+            registerBowProperties(com.dhanantry.scapeandrunparasites.init.SRPItems.weapon_bow_sentient.get());
+        });
+    }
+
+    private static void registerBowProperties(net.minecraft.world.item.Item item) {
+        net.minecraft.client.renderer.item.ItemProperties.register(item,
+            new net.minecraft.resources.ResourceLocation("pull"),
+            (stack, level, entity, seed) -> {
+                if (entity == null) {
+                    return 0.0F;
+                }
+                if (!(entity.getUseItem().getItem() instanceof com.dhanantry.scapeandrunparasites.item.tool.WeaponToolRangeBase)) {
+                    return 0.0F;
+                }
+                return (float) (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
+            });
+        net.minecraft.client.renderer.item.ItemProperties.register(item,
+            new net.minecraft.resources.ResourceLocation("pulling"),
+            (stack, level, entity, seed) ->
+                entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+        net.minecraft.client.renderer.item.ItemProperties.register(item,
+            new net.minecraft.resources.ResourceLocation("vinni"),
+            (stack, level, entity, seed) ->
+                com.dhanantry.scapeandrunparasites.util.config.SRPConfig.useVinniT ? 1.0F : 0.0F);
+    }
+
+    @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(com.dhanantry.scapeandrunparasites.client.model.entity.misc.ModelScaryOrb.LAYER_LOCATION, com.dhanantry.scapeandrunparasites.client.model.entity.misc.ModelScaryOrb::createBodyLayer);
         event.registerLayerDefinition(com.dhanantry.scapeandrunparasites.client.model.entity.misc.ModelNade.LAYER_LOCATION, com.dhanantry.scapeandrunparasites.client.model.entity.misc.ModelNade::createBodyLayer);
