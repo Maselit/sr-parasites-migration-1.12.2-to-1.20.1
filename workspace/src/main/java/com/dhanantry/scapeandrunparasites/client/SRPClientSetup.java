@@ -146,6 +146,10 @@ public class SRPClientSetup {
         event.enqueueWork(() -> {
             registerBowProperties(com.dhanantry.scapeandrunparasites.init.SRPItems.weapon_bow.get());
             registerBowProperties(com.dhanantry.scapeandrunparasites.init.SRPItems.weapon_bow_sentient.get());
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                com.dhanantry.scapeandrunparasites.init.SRPItems.biomeCompass.get(),
+                new net.minecraft.resources.ResourceLocation("angle"),
+                new com.dhanantry.scapeandrunparasites.client.renderer.item.CompassAngleProperty());
         });
     }
 
