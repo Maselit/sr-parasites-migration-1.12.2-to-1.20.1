@@ -103,6 +103,7 @@ public class EntityDodSII extends EntityDod {
     public void die(DamageSource cause) {
         if (!this.level().isClientSide && (SRPConfigWorld.coloniesActivated || this.canChangeVariant)
                 && (ParasiteEventWorld.numberofColonies(this.level()) >= 1 || this.canChangeVariant)) {
+            ParasiteEventEntity.checkColony(this.level(), cause, this);
             ParasiteEventEntity.spawnNext(this,
                     new EntityDod(SRPEntities.ENTITYDOD.get(), this.level()), true, false);
             return;

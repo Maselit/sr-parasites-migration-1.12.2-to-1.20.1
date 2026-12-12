@@ -49,6 +49,15 @@ public abstract class EntityParasiteBase extends Monster {
     protected int attackCooldown;
     private byte madeRng = (byte) -1;
     private boolean spawnedByColo;
+    /**
+     * Resistencias aprendidas por tipo de dano (1.12.2: EntityPMalleable.resistanceS/I).
+     * En esta migracion las entidades concretas heredan directamente de
+     * EntityParasiteBase (la jerarquia original se aplano), por eso el estado vive aqui.
+     */
+    protected ArrayList<String> resistanceS = new ArrayList<>();
+    protected ArrayList<Integer> resistanceI = new ArrayList<>();
+    /** True si la entidad nacio de una colonia (1.12.2: EntityPMalleable.colonySpawned). */
+    public boolean colonySpawned = false;
     protected byte type = 0;
     protected int damageCap = 1;
     protected float MiniDamage = 0.0f;
@@ -178,6 +187,68 @@ public abstract class EntityParasiteBase extends Monster {
     public void cannotDespawn(boolean in) { this.canD = in; }
     public boolean getApplyColonyB() { return this.spawnedByColo; }
     public void setApplyColonyB(boolean in) { this.spawnedByColo = in; }
+
+    // --- Adaptacion / resistencias (port de EntityPMalleable 1.12.2) ---
+
+    /** Resistencia mas comun de la entidad, o null si no tiene / tiene RES_E. */
+    public String getMostCommonDamage() {
+        if (this.hasEffect(com.dhanantry.scapeandrunparasites.init.SRPPotions.RES_E.get())) {
+            return null;
+        }
+        String atm = null;
+        int times = 0;
+        for (int i = 0; i < this.resistanceS.size(); ++i) {
+            if (this.resistanceI.get(i) <= times) continue;
+            times = this.resistanceI.get(i);
+            atm = this.resistanceS.get(i);
+        }
+        return atm;
+    }
+
+    /** Resta puntos de una resistencia concreta; elimina la entrada si llega a 0. */
+    public void removeCommonDamage(String damage, int times) {
+        if (damage == null) {
+            return;
+        }
+        for (int i = 0; i < this.resistanceS.size(); ++i) {
+            if (!this.resistanceS.get(i).equals(damage)) continue;
+            int neww = this.resistanceI.get(i) - times;
+            if (neww <= 0) {
+                this.resistanceS.remove(i);
+                this.resistanceI.remove(i);
+                --i;
+                continue;
+            }
+            this.resistanceI.set(i, neww);
+        }
+    }
+
+    /** Sube un punto todas las resistencias (usado por SRPEffectBase). */
+    public void increaseAllResistances() {
+        for (int i = 0; i < this.resistanceI.size(); ++i) {
+            this.resistanceI.set(i, this.resistanceI.get(i) + 1);
+        }
+    }
+
+    /** Registra o refuerza una resistencia (1.12.2: EntityPMalleable.addResistance). */
+    public void addResistance(String damage) {
+        if (damage == null || damage.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < this.resistanceS.size(); ++i) {
+            if (!this.resistanceS.get(i).equals(damage)) continue;
+            this.resistanceI.set(i, this.resistanceI.get(i) + 1);
+            return;
+        }
+        // DamageTypeCap por defecto de EntityPMalleable (5 tipos).
+        if (this.resistanceS.size() < 5) {
+            this.resistanceS.add(damage);
+            this.resistanceI.add(1);
+        }
+    }
+
+    public ArrayList<String> getResistanceS() { return this.resistanceS; }
+    public ArrayList<Integer> getResistanceI() { return this.resistanceI; }
 
     // Stubs para logica compleja (se migran en lotes posteriores)
     @Override
@@ -427,6 +498,19 @@ public abstract class EntityParasiteBase extends Monster {
         tag.putDouble("killcount", this.killcount);
         tag.putByte("type", this.type);
         tag.putInt("damageCap", this.damageCap);
+        tag.putBoolean("paracolony", this.colonySpawned);
+        net.minecraft.nbt.ListTag resS = new net.minecraft.nbt.ListTag();
+        net.minecraft.nbt.ListTag resI = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < this.resistanceS.size(); ++i) {
+            net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+            t.putString("resistance" + i, this.resistanceS.get(i));
+            resS.add(t);
+            net.minecraft.nbt.CompoundTag u = new net.minecraft.nbt.CompoundTag();
+            u.putInt("resistance" + i, this.resistanceI.get(i));
+            resI.add(u);
+        }
+        tag.put("sprresistances", resS);
+        tag.put("sprresistancei", resI);
     }
 
     @Override
@@ -437,6 +521,19 @@ public abstract class EntityParasiteBase extends Monster {
         if (tag.contains("killcount")) this.killcount = tag.getDouble("killcount");
         if (tag.contains("type")) this.type = tag.getByte("type");
         if (tag.contains("damageCap")) this.damageCap = tag.getInt("damageCap");
+        if (tag.contains("paracolony")) this.colonySpawned = tag.getBoolean("paracolony");
+        if (tag.contains("sprresistances")) {
+            net.minecraft.nbt.ListTag resS = tag.getList("sprresistances", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            net.minecraft.nbt.ListTag resI = tag.getList("sprresistancei", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            if (resS.size() == resI.size()) {
+                this.resistanceS.clear();
+                this.resistanceI.clear();
+                for (int i = 0; i < resS.size(); ++i) {
+                    this.resistanceS.add(resS.getCompound(i).getString("resistance" + i));
+                    this.resistanceI.add(resI.getCompound(i).getInt("resistance" + i));
+                }
+            }
+        }
     }
 
     protected void storeBefDes() { /* TODO */ }
@@ -634,6 +731,9 @@ public abstract class EntityParasiteBase extends Monster {
             this.spawnCyst();
             ParasiteEventEntity.spawnBeckon(this.level(), cause, this);
             ParasiteEventEntity.leaveScent(this.level(), cause, this);
+            // 1.12.2: EntityPMalleable.onDeath -> checkColony. En esta migracion las
+            // entidades concretas heredan de EntityParasiteBase, asi que se engancha aqui.
+            ParasiteEventEntity.checkColony(this.level(), cause, this);
             if (SRPConfigSystems.useEvolution && !this.hasEffect(com.dhanantry.scapeandrunparasites.init.SRPPotions.DEBAR_E.get())) {
                 com.dhanantry.scapeandrunparasites.world.SRPSaveData.get(this.level()).setTotalKills(this.level().dimension().location().hashCode(), -this.valueEvDeath, true, this.level(), false);
             }

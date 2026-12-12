@@ -1,6 +1,7 @@
 package com.dhanantry.scapeandrunparasites.util;
 
 import com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityCanSummon;
+import com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityPMalleable;
 import com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityPStationaryArchitect;
 import com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.dhanantry.scapeandrunparasites.entity.monster.EntityBiomass;
@@ -9,11 +10,16 @@ import com.dhanantry.scapeandrunparasites.entity.monster.primitive.EntityCanra;
 import com.dhanantry.scapeandrunparasites.entity.projectile.EntityDropPod;
 import com.dhanantry.scapeandrunparasites.entity.projectile.EntityProjectileBiomass;
 import com.dhanantry.scapeandrunparasites.init.SRPBlocks;
+import com.dhanantry.scapeandrunparasites.init.SRPPotions;
 import com.dhanantry.scapeandrunparasites.util.config.SRPConfig;
+import com.dhanantry.scapeandrunparasites.util.config.SRPConfigSystems;
+import com.dhanantry.scapeandrunparasites.util.config.SRPConfigWorld;
+import com.dhanantry.scapeandrunparasites.world.SRPWorldData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -496,6 +502,58 @@ public class ParasiteEventEntity {
 
     public static void alertAllPlayerSer(String msg, Level world) { }
     public static void alertAllPlayerDim(Level world, String msg, int phase) { }
+
+    /**
+     * Port 1.20.1 de ParasiteEventEntity.checkColony (1.12.2).
+     *
+     * Cuando un parasito muere cerca de una colonia (o por la probabilidad que
+     * otorga el efecto LINK), la colonia "aprende" el tipo de dano que mas
+     * sufrio la criatura. Si la criatura nacio de una colonia, sus puntos de
+     * resistencia se descuentan del contador global antes de registrar el tipo
+     * mas comun, de modo que la colonia no acumula infinitamente el mismo dano.
+     *
+     * @param world mundo de la entidad
+     * @param cause fuente de dano de la muerte (no usada por la logica original)
+     * @param in    parasito que murio
+     */
+    public static void checkColony(Level world, DamageSource cause, EntityPMalleable in) {
+        checkColony(world, cause, (EntityParasiteBase) in);
+    }
+
+    /**
+     * Variante para la jerarquia aplanada de esta migracion: las entidades
+     * concretas heredan directamente de {@link EntityParasiteBase}. Mantiene la
+     * misma logica que la version 1.12.2.
+     */
+    public static void checkColony(Level world, DamageSource cause, EntityParasiteBase in) {
+        if (in == null || in.isOnFire() || !SRPConfigWorld.coloniesActivated) {
+            return;
+        }
+        if (ParasiteEventWorld.numberofColonies(world) <= 0) {
+            return;
+        }
+        double chance = 0.0;
+        if (in.hasEffect(SRPPotions.LINK_E.get())) {
+            net.minecraft.world.effect.MobEffectInstance link = in.getEffect(SRPPotions.LINK_E.get());
+            chance = (double) (link.getAmplifier() + 1) * SRPConfigSystems.adapsChance;
+        }
+        if (ParasiteEventWorld.rangeOfColony(world, in.blockPosition(), true) == null
+                && world.random.nextDouble() >= chance) {
+            return;
+        }
+        SRPWorldData data = SRPWorldData.get(world);
+        if (in.colonySpawned) {
+            in.removeCommonDamage(data.getMostCommonDamageS(), data.getMostCommonDamageI());
+        }
+        String da = in.getMostCommonDamage();
+        if (da == null) {
+            return;
+        }
+        data.addGlobalResistance(da);
+        // TODO: SRPPacketParticle (tipo 4) no esta migrado; se aproxima con el
+        // evento visual de entidad. La logica de datos (resistencia global) si es real.
+        in.particleStatus((byte) 4);
+    }
 
     /**
      * Port of the 1.12.2 helper used by nexus variants when they die and are

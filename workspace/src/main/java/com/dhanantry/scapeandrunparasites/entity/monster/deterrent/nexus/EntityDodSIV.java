@@ -224,6 +224,7 @@ public class EntityDodSIV extends EntityDod implements EntityBodyParts {
     public void die(DamageSource cause) {
         if (!this.level().isClientSide && (SRPConfigWorld.coloniesActivated || this.canChangeVariant)
                 && (ParasiteEventWorld.numberofColonies(this.level()) >= 1 || this.canChangeVariant)) {
+            ParasiteEventEntity.checkColony(this.level(), cause, this);
             ParasiteEventEntity.spawnNext(this,
                     new EntityDodSIII(SRPEntities.ENTITYDODSIII.get(), this.level()), true, false);
             return;
