@@ -1,5 +1,7 @@
 package com.dhanantry.scapeandrunparasites.world.gen.feature;
 
+import com.dhanantry.scapeandrunparasites.world.gen.WorldGenCustomStructures;
+import com.dhanantry.scapeandrunparasites.world.gen.structure.WorldGenStructure;
 import com.dhanantry.scapeandrunparasites.block.BlockParasiteTrunk;
 import com.dhanantry.scapeandrunparasites.init.SRPBlocks;
 import net.minecraft.core.BlockPos;
@@ -47,7 +49,8 @@ public class WorldGenParasiteBigBall extends Feature<NoneFeatureConfiguration> {
                 return false;
             }
             int extra = rand.nextInt(6) + 2;
-            // WorldGenCustomStructures.generateInPosition (TODO: migrar NBT structure placement)
+            BlockPos current = position.above(9 + extra);
+            WorldGenCustomStructures.generateInPosition(new WorldGenStructure("ballbig"), rand, level, current, 6);
             BlockPos center = new BlockPos(position.getX(), position.getY(), position.getZ());
             boolean skip = true;
             for (int z = 0; z <= 3; ++z) {

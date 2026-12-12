@@ -50,7 +50,7 @@ public class WorldGenParasiteBall extends Feature<NoneFeatureConfiguration> {
             }
             int extra = rand.nextInt(4);
             BlockPos current = position.above(2 + extra);
-            // WorldGenCustomStructures.generateInPosition (TODO: migrar NBT structure placement)
+            WorldGenCustomStructures.generateInPosition(new WorldGenStructure("ball"), rand, level, current, 3);
             BlockPos center = new BlockPos(position.getX(), position.getY(), position.getZ());
             boolean skip = true;
             for (int z = 1; z <= 4; ++z) {
