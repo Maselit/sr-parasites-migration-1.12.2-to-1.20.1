@@ -329,14 +329,10 @@ public class ItemMobSpawner extends ItemBase {
 
     private Entity spawnPlayer(Level worldIn, double x, double y, double z, Player playerIn) {
         EntityInfPlayer entity = SRPEntities.ENTITYINFPLAYER.get().create(worldIn);
-        net.minecraft.world.item.ItemStack head = new net.minecraft.world.item.ItemStack(playerIn.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem());
-        net.minecraft.world.item.ItemStack legs = new net.minecraft.world.item.ItemStack(playerIn.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).getItem());
-        net.minecraft.world.item.ItemStack feet = new net.minecraft.world.item.ItemStack(playerIn.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).getItem());
-        if (!head.isEmpty()) {
-            entity.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, head);
+        if (entity == null) {
+            return null;
         }
-        entity.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, legs);
-        entity.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, feet);
+        this.applyPlayerEquipment(entity, playerIn);
         entity.moveTo(x, y, z, net.minecraft.util.Mth.wrapDegrees(worldIn.random.nextFloat() * 360.0f), 0.0f);
         entity.setYRot(entity.getYRot());
         if (entity instanceof Mob) {
@@ -346,6 +342,33 @@ public class ItemMobSpawner extends ItemBase {
         entity.setCustomNameVisible(true);
         worldIn.addFreshEntity(entity);
         return entity;
+    }
+
+    /**
+     * Copia el equipamiento del jugador al parasito (1.12.2: cabeza, piernas y
+     * botas; aqui tambien el pecho para que el set quede completo). Se conserva
+     * el stack con encantamientos/dano a nivel visual, con cantidad 1.
+     */
+    private void applyPlayerEquipment(EntityInfPlayer entity, Player playerIn) {
+        boolean helmet = false;
+        net.minecraft.world.entity.EquipmentSlot[] slots = {
+                net.minecraft.world.entity.EquipmentSlot.HEAD,
+                net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS,
+                net.minecraft.world.entity.EquipmentSlot.FEET
+        };
+        for (net.minecraft.world.entity.EquipmentSlot slot : slots) {
+            net.minecraft.world.item.ItemStack source = playerIn.getItemBySlot(slot);
+            if (source.isEmpty()) {
+                entity.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+                continue;
+            }
+            entity.setItemSlot(slot, source.copyWithCount(1));
+            if (slot == net.minecraft.world.entity.EquipmentSlot.HEAD) {
+                helmet = true;
+            }
+        }
+        entity.setHelmetSlot(helmet);
     }
 
     private Entity spawnPlayer2(Level worldIn, double x, double y, double z, Player playerIn) {

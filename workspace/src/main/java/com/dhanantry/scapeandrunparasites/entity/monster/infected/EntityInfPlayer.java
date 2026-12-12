@@ -10,6 +10,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 
 public class EntityInfPlayer extends EntityParasiteBase {
+    private boolean helmetSlot;
     public EntityInfPlayer(EntityType<? extends EntityInfPlayer> type, Level level) { super(type, level); }
     @Override public int getParasiteIDRegister() { return 40; }
     @Override protected void registerGoals() { this.targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(this)); }
@@ -26,5 +27,20 @@ public class EntityInfPlayer extends EntityParasiteBase {
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() { return SRPSounds.INFECTEDHUMAN_DEATH.get(); }
     public float getEyeHeight(net.minecraft.world.entity.Pose p) { return 0.8f; }
 
-    public boolean helmetSlot() { return false; }
+    public boolean helmetSlot() { return this.helmetSlot; }
+    public void setHelmetSlot(boolean in) { this.helmetSlot = in; }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("helmetSlot", this.helmetSlot);
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("helmetSlot")) {
+            this.helmetSlot = tag.getBoolean("helmetSlot");
+        }
+    }
 }
