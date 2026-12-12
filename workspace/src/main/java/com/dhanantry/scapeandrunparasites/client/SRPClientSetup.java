@@ -26,6 +26,8 @@ import net.minecraftforge.fml.common.Mod;
 public class SRPClientSetup {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(SRPEntities.ENTITYBODY.get(),
+            com.dhanantry.scapeandrunparasites.client.renderer.entity.misc.RenderEntityBodyModel::new);
         event.registerEntityRenderer(SRPEntities.ENTITYALAFHA.get(), (net.minecraft.client.renderer.entity.EntityRendererProvider) (ctx -> new RenderAlafha(ctx)));
         event.registerEntityRenderer(SRPEntities.ENTITYANGED.get(), (net.minecraft.client.renderer.entity.EntityRendererProvider) (ctx -> new RenderAnged(ctx)));
         event.registerEntityRenderer(SRPEntities.ENTITYATA.get(), (net.minecraft.client.renderer.entity.EntityRendererProvider) (ctx -> new RenderAta(ctx)));

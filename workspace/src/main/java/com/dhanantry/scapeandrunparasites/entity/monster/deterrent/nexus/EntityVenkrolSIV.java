@@ -42,13 +42,18 @@ public class EntityVenkrolSIV extends EntityPStationaryArchitect implements Enti
     private int count;
     private int tCount;
     private int ticksss;
-    private Entity head; // TODO: migrate EntityBody (head hitbox)
+    private com.dhanantry.scapeandrunparasites.entity.EntityBody head;
 
     private final ServerBossEvent bossInfo = new ServerBossEvent(this.getDisplayName(),
             BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 
     public EntityVenkrolSIV(EntityType<? extends EntityVenkrolSIV> type, Level level) {
         super(type, level);
+        if (!level.isClientSide) {
+            this.head = new com.dhanantry.scapeandrunparasites.entity.EntityBody(
+                    com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYBODY.get(), level,
+                    this, 1.9F, 1.9F, 1.0F, 0.0F, 7.0F, -1, 1, false, 0.2F);
+        }
         this.bodyCap = 0.5f;
         this.particleInterval = 0; // SIV does not emit the top particles
         this.totalP = SRPConfigMobs.venkrolsivTotalActiveMobs;
@@ -105,8 +110,8 @@ public class EntityVenkrolSIV extends EntityPStationaryArchitect implements Enti
     @Override
     public void tick() {
         super.tick();
-        if (this.head != null) {
-            this.head.tick();
+        if (this.head != null && !this.level().isClientSide && !this.head.isAddedToWorld()) {
+            this.level().addFreshEntity(this.head);
         }
         --this.count;
         --this.tCount;

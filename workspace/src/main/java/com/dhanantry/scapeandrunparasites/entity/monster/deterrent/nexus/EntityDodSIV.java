@@ -34,7 +34,7 @@ import net.minecraft.world.level.Level;
  * boss bar are fully ported.
  */
 public class EntityDodSIV extends EntityDod implements EntityBodyParts {
-    private Entity head; // TODO: migrate EntityBodyModel (head hitbox)
+    private com.dhanantry.scapeandrunparasites.entity.EntityBodyModel head;
     private int ticksss;
 
     private final ServerBossEvent bossInfo = new ServerBossEvent(this.getDisplayName(),
@@ -42,6 +42,12 @@ public class EntityDodSIV extends EntityDod implements EntityBodyParts {
 
     public EntityDodSIV(EntityType<? extends EntityDodSIV> type, Level level) {
         super(type, level);
+        if (!level.isClientSide) {
+            this.head = new com.dhanantry.scapeandrunparasites.entity.EntityBodyModel(
+                    com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYBODY.get(), level,
+                    this, 1.2F, 2.5F, 1.0F, 0.0F, 6.3F, -1, 1, false, 0.2F);
+            this.head.setSkin(1);
+        }
         this.totalP = SRPConfigMobs.dodsivTotalActiveMobs;
         this.mobID = new int[3];
         this.mobPT = new int[3];
@@ -85,8 +91,8 @@ public class EntityDodSIV extends EntityDod implements EntityBodyParts {
     @Override
     public void tick() {
         super.tick();
-        if (this.head != null) {
-            this.head.tick();
+        if (this.head != null && !this.level().isClientSide && !this.head.isAddedToWorld()) {
+            this.level().addFreshEntity(this.head);
         }
         this.placeColony();
     }

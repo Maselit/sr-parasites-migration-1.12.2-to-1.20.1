@@ -266,6 +266,8 @@ public class SRPEntities {
         SRPMain.ENTITIES.register("ballmall", () -> EntityType.Builder.of(EntityProjectileLenciaBall::new, MobCategory.MISC).sized(0.5F, 0.5F).build("ballmall"));
     public static final RegistryObject<EntityType<EntityScaryOrb>> ENTITYSCARYORB =
         SRPMain.ENTITIES.register("orb", () -> EntityType.Builder.of(EntityScaryOrb::new, MobCategory.MISC).sized(0.9F, 1.9F).build("orb"));
+    public static final RegistryObject<EntityType<com.dhanantry.scapeandrunparasites.entity.EntityBody>> ENTITYBODY =
+        SRPMain.ENTITIES.register("body", () -> EntityType.Builder.<com.dhanantry.scapeandrunparasites.entity.EntityBody>of(com.dhanantry.scapeandrunparasites.entity.EntityBody::new, MobCategory.MISC).sized(0.9F, 0.9F).noSummon().build("body"));
     public static final RegistryObject<EntityType<EntitySource>> ENTITYSOURCE =
         SRPMain.ENTITIES.register("source", () -> EntityType.Builder.of(EntitySource::new, MobCategory.MISC).sized(0.9F, 1.9F).build("source"));
     public static final RegistryObject<EntityType<EntityRemain>> ENTITYREMAIN =

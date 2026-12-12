@@ -32,6 +32,14 @@ public class SRPNetwork
             SRPPacketCompass::encode,
             SRPPacketCompass::decode,
             SRPPacketCompass::handle);
+        CHANNEL.registerMessage(id++, SRPPacketEntityBodyHit.class,
+            SRPPacketEntityBodyHit::encode,
+            SRPPacketEntityBodyHit::decode,
+            SRPPacketEntityBodyHit::handle);
+        CHANNEL.registerMessage(id++, SRPPacketEntityBodyDead.class,
+            SRPPacketEntityBodyDead::encode,
+            SRPPacketEntityBodyDead::decode,
+            SRPPacketEntityBodyDead::handle);
     }
 
     public static void toDimension(ServerLevel level, SRPPacketBiomeChange msg) {
