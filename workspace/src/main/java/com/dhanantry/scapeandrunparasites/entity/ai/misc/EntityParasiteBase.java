@@ -590,17 +590,23 @@ public abstract class EntityParasiteBase extends Monster {
         boolean flagCap = this.damageCap > 1;
         String damageName = "";
         int naniDesu = 0;
-        if (flagWeak || flagCap) {
-            if (source.getEntity() instanceof net.minecraft.world.entity.player.Player) {
-                damageName = attacker != null ? attacker.getMainHandItem().getItem().toString() : "";
-                naniDesu = 1;
-            } else if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity) {
-                damageName = source.getEntity() != null ? source.getEntity().getType().toString() : "";
-                naniDesu = 2;
-            } else {
-                damageName = source.getMsgId();
-                naniDesu = 3;
-            }
+        if (source.getEntity() instanceof net.minecraft.world.entity.player.Player) {
+            damageName = attacker != null ? attacker.getMainHandItem().getItem().toString() : "";
+            naniDesu = 1;
+        } else if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity) {
+            damageName = source.getEntity() != null ? source.getEntity().getType().toString() : "";
+            naniDesu = 2;
+        } else {
+            damageName = source.getMsgId();
+            naniDesu = 3;
+        }
+        // 1.12.2 EntityPMalleable.hasResistance registraba el tipo de dano (con
+        // probabilidad chanceLearn). Aqui solo se registra para que checkColony
+        // pueda aprender al morir; la reduccion de dano por adaptacion sigue TODO.
+        if (!damageName.isEmpty()
+                && !this.hasEffect(com.dhanantry.scapeandrunparasites.init.SRPPotions.RES_E.get())
+                && this.getRandom().nextDouble() < 0.5) {
+            this.addResistance(damageName);
         }
         if (flagWeak) {
             switch (naniDesu) {
