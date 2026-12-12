@@ -351,6 +351,10 @@ public abstract class EntityParasiteBase extends Monster {
     public ArrayList<String> getResistanceS() { return this.resistanceS; }
     public ArrayList<Integer> getResistanceI() { return this.resistanceI; }
 
+    /** Rooter (Leem) al que se redirige el dano PIVOT (1.12.2: SetRooter). */
+    public void setRooter(EntityParasiteBase rooter) { this.notOwner = rooter; }
+    public EntityParasiteBase getRooter() { return this.notOwner; }
+
     // Stubs para logica compleja (se migran en lotes posteriores)
     @Override
     public void tick() {

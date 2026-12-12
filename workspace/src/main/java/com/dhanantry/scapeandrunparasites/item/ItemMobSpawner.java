@@ -174,13 +174,13 @@ public class ItemMobSpawner extends ItemBase {
             } else if (this.name.equals("nak") && SRPConfigSystems.rsEnabled) {
                 entity = SRPEntities.ENTITYNAK.get().create(worldIn);
             } else if (this.name.equals("leem") && SRPConfigSystems.rsEnabled) {
-                entity = new EntityLeem(null, worldIn);
+                entity = com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYLEEM.get().create(worldIn);
             } else if (this.name.equals("leemsii") && SRPConfigSystems.rsEnabled) {
-                entity = new EntityLeemSII(null, worldIn);
+                entity = com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYLEEMSII.get().create(worldIn);
             } else if (this.name.equals("leemsiii") && SRPConfigSystems.rsEnabled) {
-                entity = new EntityLeemSIII(null, worldIn);
+                entity = com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYLEEMSIII.get().create(worldIn);
             } else if (this.name.equals("leemsiv") && SRPConfigSystems.rsEnabled) {
-                entity = new EntityLeemSIV(null, worldIn);
+                entity = com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYLEEMSIV.get().create(worldIn);
             } else if (this.name.equals("dod") && SRPConfigSystems.rsEnabled) {
                 entity = SRPEntities.ENTITYDOD.get().create(worldIn);
             } else if (this.name.equals("dodsii") && SRPConfigSystems.rsEnabled) {

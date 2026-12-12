@@ -268,6 +268,16 @@ public class SRPEntities {
         SRPMain.ENTITIES.register("orb", () -> EntityType.Builder.of(EntityScaryOrb::new, MobCategory.MISC).sized(0.9F, 1.9F).build("orb"));
     public static final RegistryObject<EntityType<com.dhanantry.scapeandrunparasites.entity.EntityBody>> ENTITYBODY =
         SRPMain.ENTITIES.register("body", () -> EntityType.Builder.<com.dhanantry.scapeandrunparasites.entity.EntityBody>of(com.dhanantry.scapeandrunparasites.entity.EntityBody::new, MobCategory.MISC).sized(0.9F, 0.9F).noSummon().build("body"));
+    public static final RegistryObject<EntityType<com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeem>> ENTITYLEEM =
+        SRPMain.ENTITIES.register("leem", () -> EntityType.Builder.of(com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeem::new, MobCategory.MONSTER).sized(1.2F, 2.8F).build("leem"));
+    public static final RegistryObject<EntityType<com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeemSII>> ENTITYLEEMSII =
+        SRPMain.ENTITIES.register("leem_sii", () -> EntityType.Builder.of(com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeemSII::new, MobCategory.MONSTER).sized(1.2F, 5.2F).build("leem_sii"));
+    public static final RegistryObject<EntityType<com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeemSIII>> ENTITYLEEMSIII =
+        SRPMain.ENTITIES.register("leem_siii", () -> EntityType.Builder.of(com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeemSIII::new, MobCategory.MONSTER).sized(1.5F, 5.2F).build("leem_siii"));
+    public static final RegistryObject<EntityType<com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeemSIV>> ENTITYLEEMSIV =
+        SRPMain.ENTITIES.register("leem_siv", () -> EntityType.Builder.of(com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeemSIV::new, MobCategory.MONSTER).sized(1.7F, 5.4F).build("leem_siv"));
+    public static final RegistryObject<EntityType<com.dhanantry.scapeandrunparasites.entity.monster.deterrent.EntityLeemB>> ENTITYLEEMB =
+        SRPMain.ENTITIES.register("rooterball", () -> EntityType.Builder.of(com.dhanantry.scapeandrunparasites.entity.monster.deterrent.EntityLeemB::new, MobCategory.MISC).sized(1.0F, 1.0F).build("rooterball"));
     public static final RegistryObject<EntityType<EntitySource>> ENTITYSOURCE =
         SRPMain.ENTITIES.register("source", () -> EntityType.Builder.of(EntitySource::new, MobCategory.MISC).sized(0.9F, 1.9F).build("source"));
     public static final RegistryObject<EntityType<EntityRemain>> ENTITYREMAIN =

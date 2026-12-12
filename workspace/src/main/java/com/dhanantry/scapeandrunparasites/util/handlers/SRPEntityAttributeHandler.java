@@ -73,6 +73,12 @@ public class SRPEntityAttributeHandler {
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYDODSII.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityDodSII.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYDODSIII.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityDodSIII.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYDODSIV.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityDodSIV.createAttributes().build());
+        // Leem (rooster) nexus
+        event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYLEEM.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeem.createAttributes().build());
+        event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYLEEMSII.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeemSII.createAttributes().build());
+        event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYLEEMSIII.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeemSIII.createAttributes().build());
+        event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYLEEMSIV.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityLeemSIV.createAttributes().build());
+        event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYLEEMB.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.EntityLeemB.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYVENKROL.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityVenkrol.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYVENKROLSII.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityVenkrolSII.createAttributes().build());
         event.put(com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYVENKROLSIII.get(), com.dhanantry.scapeandrunparasites.entity.monster.deterrent.nexus.EntityVenkrolSIII.createAttributes().build());
