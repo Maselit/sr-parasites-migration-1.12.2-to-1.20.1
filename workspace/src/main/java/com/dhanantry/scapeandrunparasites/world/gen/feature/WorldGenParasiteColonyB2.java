@@ -1,88 +1,91 @@
 package com.dhanantry.scapeandrunparasites.world.gen.feature;
 
 import com.dhanantry.scapeandrunparasites.block.BlockParasiteRubble;
-import com.dhanantry.scapeandrunparasites.block.BlockParasiteRubbleDense;
-import com.dhanantry.scapeandrunparasites.block.BlockParasiteStain;
 import com.dhanantry.scapeandrunparasites.init.SRPBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * Migracion de WorldGenParasiteColonyB2 a 1.20.1 (Feature).
  */
-public class WorldGenParasiteColonyB2 extends Feature<NoneFeatureConfiguration> {
+public class WorldGenParasiteColonyB2 extends WorldGenParasiteColonyBase {
     public WorldGenParasiteColonyB2() {
-        super(NoneFeatureConfiguration.CODEC);
+        super();
+    }
+
+    public WorldGenParasiteColonyB2(boolean notify, int stage) {
+        super(notify, stage);
     }
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
-        net.minecraft.util.RandomSource rand = context.random();
+        RandomSource rand = context.random();
         BlockPos position = context.origin();
+        BlockPos layer = position;
         BlockPos helper = position;
-        this.placeWallsFour(level, position.below(3), 3, rand, 1, SRPBlocks.ParasiteRubble.get().defaultBlockState());
+        this.placeWallsFour(level, position.below(3), 3, rand, 1, this.floorColony);
         this.addFloor(level, position.below(1), 10, true);
-        level.setBlock(position.below(), SRPBlocks.ParasiteStain.get().defaultBlockState(), 3);
+        this.placeBlock(level, helper.below(), this.floor);
         for (int i = 0; i <= 3; ++i) {
             BlockPos rootH = helper = this.getDirectionRoot(position, i, 1);
-            level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+            this.placeBlock(level, helper, this.wall);
             for (int o = 0; o < 2; ++o) {
                 for (int times = 1; times <= 1; ++times) {
-                    helper = (o == 0) ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                    helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
                     if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                        level.setBlock(helper.below(), SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+                        this.placeBlock(level, helper.below(), this.wall);
                     }
-                    level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+                    this.placeBlock(level, helper, this.wall);
                 }
             }
             rootH = helper = this.getDirectionRoot(rootH, i, 1);
-            level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+            this.placeBlock(level, helper, this.wall);
             for (int o = 0; o < 2; ++o) {
                 for (int times = 1; times <= 1; ++times) {
-                    helper = (o == 0) ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                    helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
                     if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                        level.setBlock(helper.below(), SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+                        this.placeBlock(level, helper.below(), this.wall);
                     }
-                    level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+                    this.placeBlock(level, helper, this.wall);
                 }
             }
             helper = this.getDirectionRoot(rootH, i, 1);
-            level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+            this.placeBlock(level, helper, this.wall);
             helper = this.getDirectionRoot(helper, i, 1);
-            level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+            this.placeBlock(level, helper, this.wall);
         }
-        BlockPos layer = helper = position.above(1);
+        layer = helper = position.above(1);
         for (int i = 0; i <= 3; ++i) {
             BlockPos rootH = helper = this.getDirectionRoot(layer, i, 1);
-            level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+            this.placeBlock(level, helper, this.wall);
             for (int o = 0; o < 2; ++o) {
                 for (int times = 1; times <= 1; ++times) {
-                    helper = (o == 0) ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                    helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
                     if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                        level.setBlock(helper.below(), SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+                        this.placeBlock(level, helper.below(), this.wall);
                     }
-                    level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+                    this.placeBlock(level, helper, this.wall);
                 }
             }
             rootH = helper = this.getDirectionRoot(rootH, i, 1);
-            level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+            this.placeBlock(level, helper, this.wall);
         }
         layer = helper = layer.above(1);
         for (int i = 0; i <= 3; ++i) {
             BlockPos rootH = helper = this.getDirectionRoot(layer, i, 1);
-            level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+            this.placeBlock(level, helper, this.wall);
             for (int o = 0; o < 2; ++o) {
                 for (int times = 1; times <= 1; ++times) {
-                    helper = (o == 0) ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                    helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
                     if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                        level.setBlock(helper.below(), SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+                        this.placeBlock(level, helper.below(), this.wall);
                     }
-                    level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+                    this.placeBlock(level, helper, this.wall);
                 }
             }
         }
@@ -92,98 +95,250 @@ public class WorldGenParasiteColonyB2 extends Feature<NoneFeatureConfiguration> 
         while (current <= tall) {
             ++current;
             for (int i2 = 0; i2 <= 3; ++i2) {
-                level.setBlock(this.getDirectionRoot(helper, i2, 1), SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+                this.placeBlock(level, this.getDirectionRoot(helper, i2, 1), this.wall);
             }
             helper = helper.above();
         }
-        helper = this.placeWallsOne(level, helper, 2, rand, 10, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), position.getY());
-        helper = this.placeWallsTwo(level, helper, 1, rand, 12, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState());
-        helper = this.placeWallsThree(level, helper, 3, rand, 13, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState());
-        helper = this.placeWallsFour(level, helper, 5, rand, 16, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState());
-        helper = this.placeWallsThree(level, helper, 3, rand, 21, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState());
+        helper = this.placeWallsOne(level, helper, 2, rand, 10, this.wall, position.getY());
+        helper = this.placeWallsTwo(level, helper, 1, rand, 12, this.wall);
+        helper = this.placeWallsThree(level, helper, 3, rand, 13, this.wall);
+        helper = this.placeWallsFour(level, helper, 5, rand, 16, this.wall);
+        helper = this.placeWallsThree(level, helper, 3, rand, 21, this.wall);
         if (rand.nextInt(3) == 0) {
-            helper = this.placeWallsFour(level, helper, 5, rand, 24, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState());
-            helper = this.placeWallsThree(level, helper, 3, rand, 29, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState());
+            helper = this.placeWallsFour(level, helper, 5, rand, 24, this.wall);
+            helper = this.placeWallsThree(level, helper, 3, rand, 29, this.wall);
         }
-        level.setBlock(helper, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
-        this.replaceLayer(level, position, 8, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), SRPBlocks.ParasiteRubble.get().defaultBlockState());
-        this.replaceLayer(level, position.above(1), 8, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), SRPBlocks.ParasiteRubble.get().defaultBlockState());
-        this.replaceLayer(level, position.above(2), 8, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), SRPBlocks.ParasiteRubble.get().defaultBlockState());
+        this.placeBlock(level, helper, this.wall);
+        switch (this.type) {
+            case 1: {
+                break;
+            }
+            case 2: {
+                break;
+            }
+            case 3: {
+                break;
+            }
+        }
+        this.replaceLayer(level, position.above(0), 8, this.wall,
+                SRPBlocks.ParasiteRubble.get().defaultBlockState()
+                        .setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE));
+        this.replaceLayer(level, position.above(1), 8, this.wall,
+                SRPBlocks.ParasiteRubble.get().defaultBlockState()
+                        .setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE));
+        this.replaceLayer(level, position.above(2), 8, this.wall,
+                SRPBlocks.ParasiteRubble.get().defaultBlockState()
+                        .setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.BONE));
         this.addFloor(level, position.above(tall + 4), 10, false);
         return true;
     }
 
-    protected void placeBlock(WorldGenLevel worldIn, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
-        worldIn.setBlock(pos, state, 3);
-    }
-
-    protected BlockPos getDirectionRoot(BlockPos center, int direction, int times) {
-        switch (direction) {
-            case 0: return center.north(times);
-            case 1: return center.east(times);
-            case 2: return center.south(times);
-            default: return center.west(times);
-        }
-    }
-
-    protected void addFloor(WorldGenLevel worldIn, BlockPos position, int range, boolean fill) {
-        if (fill) {
-            worldIn.setBlock(position, SRPBlocks.ParasiteRubble.get().defaultBlockState(), 3);
-        }
-    }
-
-    protected void replaceLayer(WorldGenLevel worldIn, BlockPos position, int range, net.minecraft.world.level.block.state.BlockState toReplace, net.minecraft.world.level.block.state.BlockState in) {
-        int xx = position.getX();
-        int zz = position.getZ();
-        int yy = position.getY();
-        for (int x = xx - range; x <= xx + range; ++x) {
-            for (int z = zz - range; z <= zz + range; ++z) {
-                BlockPos neww = new BlockPos(x, yy, z);
-                if (!worldIn.getBlockState(neww).equals(toReplace)) continue;
-                worldIn.setBlock(neww, in, 3);
+    private BlockPos placeWallsOne(WorldGenLevel worldIn, BlockPos position, int loop, RandomSource rand, int longer, BlockState state, int oY) {
+        BlockPos currentP = position;
+        int current = 0;
+        while (current < loop) {
+            BlockPos helpRoot = currentP;
+            BlockPos helper = currentP;
+            for (int i = 0; i <= 3; ++i) {
+                int times;
+                int o;
+                BlockPos rootH = helper = this.getDirectionRoot(helpRoot, i, 1);
+                for (o = 0; o < 2; ++o) {
+                    for (times = 1; times <= 2; ++times) {
+                        int llimitO;
+                        int llimit;
+                        BlockPos atm;
+                        if (o == 0) {
+                            helper = this.getDirectionRoot(rootH, (i + 1) % 4, times + 1);
+                            if (times == 2 && current == 0) {
+                                atm = helper.below();
+                                this.placeBlock(worldIn, atm, state);
+                                while (!worldIn.getBlockState(atm.below()).isCollisionShapeFullBlock(worldIn, atm.below()) && atm.below().getY() >= 1) {
+                                    atm = this.getDirectionRoot(atm, (i + 4) % 4, 1);
+                                    llimit = (atm = this.getDirectionRoot(atm, (i + 3) % 4, 1)).getY() < oY ? 5 : 2;
+                                    llimitO = atm.getY() < oY ? 4 : 0;
+                                    atm = this.placeColumn(worldIn, atm, rand.nextInt(llimit) + (2 + llimitO), rand, 0.0, this.tacle);
+                                }
+                            }
+                        } else {
+                            helper = this.getDirectionRoot(rootH, (i + 3) % 4, times + 1);
+                            if (times == 2 && current == 0) {
+                                atm = helper.below();
+                                this.placeBlock(worldIn, atm, state);
+                                while (!worldIn.getBlockState(atm.below()).isCollisionShapeFullBlock(worldIn, atm.below()) && atm.below().getY() >= 1) {
+                                    atm = this.getDirectionRoot(atm, (i + 4) % 4, 1);
+                                    llimit = (atm = this.getDirectionRoot(atm, (i + 1) % 4, 1)).getY() < oY ? 5 : 2;
+                                    llimitO = atm.getY() < oY ? 4 : 0;
+                                    atm = this.placeColumn(worldIn, atm, rand.nextInt(llimit) + (2 + llimitO), rand, 0.0, this.tacle);
+                                }
+                            }
+                        }
+                        this.placeBlock(worldIn, helper, state);
+                        if (current != 0 || !rand.nextBoolean()) continue;
+                        this.addVines(worldIn, helper.below(), rand, longer);
+                    }
+                }
+                rootH = helper = this.getDirectionRoot(rootH, i, 1);
+                for (o = 0; o < 2; ++o) {
+                    for (times = 1; times <= 2; ++times) {
+                        helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                        this.placeBlock(worldIn, helper, state);
+                        if (current != 0 || !rand.nextBoolean()) continue;
+                        this.addVines(worldIn, helper.below(), rand, longer);
+                    }
+                }
+                helper = this.getDirectionRoot(rootH, i, 1);
+                this.placeBlock(worldIn, helper, state);
+                if (current == 0 && rand.nextBoolean()) {
+                    this.addVines(worldIn, helper.below(), rand, longer);
+                }
+                this.placeBlock(worldIn, this.getDirectionRoot(helper, i, 1), state);
+                if (current != 0 || !rand.nextBoolean()) continue;
+                this.addVines(worldIn, this.getDirectionRoot(helper, i, 1).below(), rand, longer);
             }
-        }
-    }
-
-    private BlockPos placeWallsOne(WorldGenLevel level, BlockPos position, int loop, net.minecraft.util.RandomSource rand, int longer, net.minecraft.world.level.block.state.BlockState state, int oY) {
-        // simplified: place blocks in a square
-        BlockPos currentP = position;
-        for (int i = 0; i < loop; i++) {
-            level.setBlock(currentP, state, 3);
+            ++current;
             currentP = currentP.above();
         }
         return currentP;
     }
 
-    private BlockPos placeWallsTwo(WorldGenLevel level, BlockPos position, int loop, net.minecraft.util.RandomSource rand, int longer, net.minecraft.world.level.block.state.BlockState state) {
+    private BlockPos placeWallsTwo(WorldGenLevel worldIn, BlockPos position, int loop, RandomSource rand, int longer, BlockState state) {
         BlockPos currentP = position;
-        for (int i = 0; i < loop; i++) {
-            level.setBlock(currentP, state, 3);
+        int current = 0;
+        while (current < loop) {
+            BlockPos helpRoot = currentP;
+            BlockPos helper = currentP;
+            for (int i = 0; i <= 3; ++i) {
+                int times;
+                int o;
+                BlockPos rootH = helper = this.getDirectionRoot(helpRoot, i, 2);
+                for (o = 0; o < 2; ++o) {
+                    for (times = 1; times <= 2; ++times) {
+                        helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times + 1) : this.getDirectionRoot(rootH, (i + 3) % 4, times + 1);
+                        this.placeBlock(worldIn, helper, state);
+                        if (current != 0 || !rand.nextBoolean()) continue;
+                        this.addVines(worldIn, helper.below(), rand, longer);
+                    }
+                }
+                rootH = helper = this.getDirectionRoot(rootH, i, 1);
+                for (o = 0; o < 2; ++o) {
+                    for (times = 1; times <= 2; ++times) {
+                        helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                        this.placeBlock(worldIn, helper, state);
+                        if (current != 0 || !rand.nextBoolean()) continue;
+                        this.addVines(worldIn, helper.below(), rand, longer);
+                    }
+                }
+                rootH = helper = this.getDirectionRoot(rootH, i, 1);
+                for (o = 0; o < 2; ++o) {
+                    for (times = 1; times <= 1; ++times) {
+                        helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                        this.placeBlock(worldIn, helper, state);
+                        if (current != 0 || !rand.nextBoolean()) continue;
+                        this.addVines(worldIn, helper.below(), rand, longer);
+                    }
+                }
+                helper = this.getDirectionRoot(rootH, i, 1);
+                this.placeBlock(worldIn, helper, state);
+                if (current == 0 && rand.nextBoolean()) {
+                    this.addVines(worldIn, helper.below(), rand, longer);
+                }
+                this.placeBlock(worldIn, this.getDirectionRoot(helper, (i + 2) % 4, 1), state);
+                if (current != 0 || !rand.nextBoolean()) continue;
+                this.addVines(worldIn, this.getDirectionRoot(helper, (i + 2) % 4, 1).below(), rand, longer);
+            }
+            ++current;
             currentP = currentP.above();
         }
         return currentP;
     }
 
-    private BlockPos placeWallsThree(WorldGenLevel level, BlockPos position, int loop, net.minecraft.util.RandomSource rand, int longer, net.minecraft.world.level.block.state.BlockState state) {
+    private BlockPos placeWallsThree(WorldGenLevel worldIn, BlockPos position, int loop, RandomSource rand, int longer, BlockState state) {
         BlockPos currentP = position;
-        for (int i = 0; i < loop; i++) {
-            level.setBlock(currentP, state, 3);
+        int current = 0;
+        while (current < loop) {
+            BlockPos helpRoot = currentP;
+            BlockPos helper = currentP;
+            for (int i = 0; i <= 3; ++i) {
+                int times;
+                int o;
+                BlockPos rootH = helper = this.getDirectionRoot(helpRoot, i, 2);
+                for (o = 0; o < 2; ++o) {
+                    for (times = 1; times <= 2; ++times) {
+                        helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times + 1) : this.getDirectionRoot(rootH, (i + 3) % 4, times + 1);
+                        this.placeBlock(worldIn, helper, state);
+                        if (current != 0 || !rand.nextBoolean()) continue;
+                        this.addVines(worldIn, helper.below(), rand, longer);
+                    }
+                }
+                rootH = helper = this.getDirectionRoot(rootH, i, 1);
+                for (o = 0; o < 2; ++o) {
+                    for (times = 1; times <= 3; ++times) {
+                        helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                        this.placeBlock(worldIn, helper, state);
+                        if (current != 0 || !rand.nextBoolean()) continue;
+                        this.addVines(worldIn, helper.below(), rand, longer);
+                    }
+                }
+                rootH = helper = this.getDirectionRoot(rootH, i, 1);
+                for (o = 0; o < 2; ++o) {
+                    for (times = 1; times <= 1; ++times) {
+                        helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                        this.placeBlock(worldIn, helper, state);
+                        if (current != 0 || !rand.nextBoolean()) continue;
+                        this.addVines(worldIn, helper.below(), rand, longer);
+                    }
+                }
+                helper = this.getDirectionRoot(rootH, i, 1);
+                this.placeBlock(worldIn, helper, state);
+                if (current == 0 && rand.nextBoolean()) {
+                    this.addVines(worldIn, helper.below(), rand, longer);
+                }
+                this.placeBlock(worldIn, this.getDirectionRoot(helper, (i + 2) % 4, 1), state);
+                if (current != 0 || !rand.nextBoolean()) continue;
+                this.addVines(worldIn, this.getDirectionRoot(helper, (i + 2) % 4, 1).below(), rand, longer);
+            }
+            ++current;
             currentP = currentP.above();
         }
         return currentP;
     }
 
-    private BlockPos placeWallsFour(WorldGenLevel level, BlockPos position, int loop, net.minecraft.util.RandomSource rand, int longer, net.minecraft.world.level.block.state.BlockState state) {
+    private BlockPos placeWallsFour(WorldGenLevel worldIn, BlockPos position, int loop, RandomSource rand, int longer, BlockState state) {
         BlockPos currentP = position;
-        for (int i = 0; i < loop; i++) {
-            level.setBlock(currentP, state, 3);
+        int current = 0;
+        while (current < loop) {
+            BlockPos helpRoot = currentP;
+            BlockPos helper = currentP;
+            for (int i = 0; i <= 3; ++i) {
+                int times;
+                int o;
+                BlockPos rootH = helper = this.getDirectionRoot(helpRoot, i, 4);
+                for (o = 0; o < 2; ++o) {
+                    for (times = 1; times <= 3; ++times) {
+                        helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                        this.placeBlock(worldIn, helper, state);
+                        if (current != 0 || !rand.nextBoolean()) continue;
+                        this.addVines(worldIn, helper.below(), rand, longer);
+                    }
+                }
+                rootH = helper = this.getDirectionRoot(rootH, i, 1);
+                for (o = 0; o < 2; ++o) {
+                    for (times = 1; times <= 1; ++times) {
+                        helper = o == 0 ? this.getDirectionRoot(rootH, (i + 1) % 4, times) : this.getDirectionRoot(rootH, (i + 3) % 4, times);
+                        this.placeBlock(worldIn, helper, state);
+                        if (current != 0 || !rand.nextBoolean()) continue;
+                        this.addVines(worldIn, helper.below(), rand, longer);
+                    }
+                }
+                helper = this.getDirectionRoot(rootH, i, 1);
+                this.placeBlock(worldIn, rootH, state);
+                if (current != 0 || !rand.nextBoolean()) continue;
+                this.addVines(worldIn, rootH.below(), rand, longer);
+            }
+            ++current;
             currentP = currentP.above();
         }
         return currentP;
-    }
-
-    private boolean isReplaceable(WorldGenLevel level, BlockPos pos) {
-        net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
-        return state.isAir() || state.canBeReplaced();
     }
 }

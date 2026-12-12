@@ -7,8 +7,12 @@ import com.dhanantry.scapeandrunparasites.block.BlockParasiteRubbleDense;
 import com.dhanantry.scapeandrunparasites.block.BlockParasiteStain;
 import com.dhanantry.scapeandrunparasites.init.SRPBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -18,13 +22,22 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  */
 public abstract class WorldGenParasiteColonyBase extends Feature<NoneFeatureConfiguration> {
     protected int type;
-    protected net.minecraft.world.level.block.state.BlockState floor = SRPBlocks.ParasiteStain.get().defaultBlockState();
-    protected net.minecraft.world.level.block.state.BlockState tacle = SRPBlocks.ParasiteStain.get().defaultBlockState();
-    protected net.minecraft.world.level.block.state.BlockState wall = SRPBlocks.ParasiteRubbleDense.get().defaultBlockState();
-    protected net.minecraft.world.level.block.state.BlockState floorColony = SRPBlocks.ParasiteRubble.get().defaultBlockState();
+    protected BlockState floor = SRPBlocks.ParasiteStain.get().defaultBlockState()
+            .setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.DIRT);
+    protected BlockState tacle = SRPBlocks.ParasiteStain.get().defaultBlockState()
+            .setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FEELER);
+    protected BlockState wall = SRPBlocks.ParasiteRubbleDense.get().defaultBlockState()
+            .setValue(BlockParasiteRubbleDense.VARIANT, BlockParasiteRubbleDense.EnumType.WALL);
+    protected BlockState floorColony = SRPBlocks.ParasiteRubble.get().defaultBlockState()
+            .setValue(BlockParasiteRubble.VARIANT, BlockParasiteRubble.EnumType.FLESH);
 
     public WorldGenParasiteColonyBase() {
+        this(false, 1);
+    }
+
+    public WorldGenParasiteColonyBase(boolean notify, int stage) {
         super(NoneFeatureConfiguration.CODEC);
+        this.type = stage;
     }
 
     @Override
@@ -32,15 +45,16 @@ public abstract class WorldGenParasiteColonyBase extends Feature<NoneFeatureConf
         return false; // abstract base; subclasses implement
     }
 
-    protected void placeBlock(WorldGenLevel worldIn, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+    protected void placeBlock(WorldGenLevel worldIn, BlockPos pos, BlockState state) {
         worldIn.setBlock(pos, state, 3);
     }
 
     protected void placeVine(WorldGenLevel worldIn, BlockPos pos) {
-        worldIn.setBlock(pos, SRPBlocks.ParasiteBush.get().defaultBlockState(), 3);
+        worldIn.setBlock(pos, SRPBlocks.ParasiteBush.get().defaultBlockState()
+                .setValue(BlockParasiteBush.VARIANT, BlockParasiteBush.EnumType.BINE), 3);
     }
 
-    protected void placeReplacement(WorldGenLevel worldIn, BlockPos pos, net.minecraft.world.level.block.state.BlockState in) {
+    protected void placeReplacement(WorldGenLevel worldIn, BlockPos pos, BlockState in) {
         worldIn.setBlock(pos, in, 3);
     }
 
@@ -53,7 +67,7 @@ public abstract class WorldGenParasiteColonyBase extends Feature<NoneFeatureConf
         }
     }
 
-    protected BlockPos placeColumn(WorldGenLevel worldIn, BlockPos pos, int in, net.minecraft.util.RandomSource rand, double extraChance, net.minecraft.world.level.block.state.BlockState state) {
+    protected BlockPos placeColumn(WorldGenLevel worldIn, BlockPos pos, int in, RandomSource rand, double extraChance, BlockState state) {
         int current;
         int atm = current = pos.getY();
         int times = 0;
@@ -89,13 +103,14 @@ public abstract class WorldGenParasiteColonyBase extends Feature<NoneFeatureConf
         }
     }
 
-    protected void addVines(WorldGenLevel worldIn, BlockPos position, net.minecraft.util.RandomSource rand, int longer) {
-        if (!worldIn.getBlockState(position).isAir()) {
+    protected void addVines(WorldGenLevel worldIn, BlockPos position, RandomSource rand, int longer) {
+        if (worldIn.getBlockState(position).getBlock() != Blocks.AIR) {
             return;
         }
         this.placeVine(worldIn, position);
         int chance = longer;
-        while (worldIn.getBlockState(position.below()).isAir() && worldIn.getBlockState(position.below(2)).isAir()) {
+        while (worldIn.getBlockState(position.below()).getBlock() == Blocks.AIR
+                && worldIn.getBlockState(position.below(2)).getBlock() == Blocks.AIR) {
             if (rand.nextInt(chance) == 0) {
                 return;
             }
@@ -105,7 +120,7 @@ public abstract class WorldGenParasiteColonyBase extends Feature<NoneFeatureConf
         }
     }
 
-    protected void replaceLayer(WorldGenLevel worldIn, BlockPos position, int range, net.minecraft.world.level.block.state.BlockState toReplace, net.minecraft.world.level.block.state.BlockState in) {
+    protected void replaceLayer(WorldGenLevel worldIn, BlockPos position, int range, BlockState toReplace, BlockState in) {
         int xx = position.getX();
         int zz = position.getZ();
         int yy = position.getY();
@@ -119,16 +134,64 @@ public abstract class WorldGenParasiteColonyBase extends Feature<NoneFeatureConf
     }
 
     protected void addFloor(WorldGenLevel worldIn, BlockPos position, int range, boolean fill) {
+        BlockPos atm;
         if (fill) {
             this.placeReplacement(worldIn, position, this.floorColony);
         }
-        // simplified: skip complex floor spreading
+        int offsetN = 2;
+        BlockPos atm2 = position.north();
+        while (!(worldIn.getBlockState(atm2).getBlock() instanceof BlockBase)) {
+            this.placeReplacement(worldIn, atm2, this.floorColony);
+            this.genFloorFloor(worldIn, atm2.below(), 15, fill);
+            this.placeReplacement(worldIn, atm2.south(offsetN), this.floorColony);
+            this.genFloorFloor(worldIn, atm2.south(offsetN).below(), 15, fill);
+            atm2 = atm2.north();
+            offsetN += 2;
+        }
+        BlockPos here = position.east(1);
+        while (!(worldIn.getBlockState(here).getBlock() instanceof BlockBase)) {
+            int offsetN2 = 2;
+            atm = here.north();
+            while (!(worldIn.getBlockState(atm).getBlock() instanceof BlockBase)) {
+                this.placeReplacement(worldIn, atm, this.floorColony);
+                this.genFloorFloor(worldIn, atm.below(), 15, fill);
+                this.placeReplacement(worldIn, atm.south(offsetN2), this.floorColony);
+                this.genFloorFloor(worldIn, atm.south(offsetN2).below(), 15, fill);
+                atm = atm.north();
+                offsetN2 += 2;
+            }
+            this.placeReplacement(worldIn, here, this.floorColony);
+            this.genFloorFloor(worldIn, here.below(), 15, fill);
+            here = here.east();
+        }
+        here = position.west(1);
+        while (!(worldIn.getBlockState(here).getBlock() instanceof BlockBase)) {
+            int offsetN3 = 2;
+            atm = here.north();
+            while (!(worldIn.getBlockState(atm).getBlock() instanceof BlockBase)) {
+                this.placeReplacement(worldIn, atm, this.floorColony);
+                this.genFloorFloor(worldIn, atm.below(), 15, fill);
+                this.placeReplacement(worldIn, atm.south(offsetN3), this.floorColony);
+                this.genFloorFloor(worldIn, atm.south(offsetN3).below(), 15, fill);
+                atm = atm.north();
+                offsetN3 += 2;
+            }
+            this.placeReplacement(worldIn, here, this.floorColony);
+            this.genFloorFloor(worldIn, here.below(), 15, fill);
+            here = here.west();
+        }
+        if (!fill) {
+            this.addFloorSpace(worldIn, position);
+        }
     }
 
     private void genFloorFloor(WorldGenLevel worldIn, BlockPos position, int range, boolean fill) {
         if (fill) {
             BlockPos filler = position;
-            while ((worldIn.getBlockState(filler).isAir() || worldIn.getBlockState(filler).getBlock() == SRPBlocks.ParasiteBush.get() || worldIn.getBlockState(filler).getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) && range > 0) {
+            while ((worldIn.getBlockState(filler).getBlock() == Blocks.AIR
+                    || worldIn.getBlockState(filler).getBlock() == SRPBlocks.ParasiteBush.get()
+                    || worldIn.getBlockState(filler).getBlock() instanceof LeavesBlock
+                    || worldIn.getBlockState(filler).getBlock() instanceof BushBlock) && range > 0) {
                 this.placeReplacement(worldIn, filler, this.floor);
                 filler = filler.below();
                 --range;
@@ -137,7 +200,17 @@ public abstract class WorldGenParasiteColonyBase extends Feature<NoneFeatureConf
     }
 
     private void addFloorSpace(WorldGenLevel worldIn, BlockPos position) {
-        // simplified
+        int xx = position.getX();
+        int zz = position.getZ();
+        int yy = position.getY();
+        int range = 1;
+        for (int x = xx - range; x <= xx + range; ++x) {
+            for (int z = zz - range; z <= zz + range; ++z) {
+                BlockPos neww = new BlockPos(x, yy, z);
+                if (!worldIn.getBlockState(neww).equals(this.floorColony)) continue;
+                this.placeReplacement(worldIn, neww, Blocks.AIR.defaultBlockState());
+            }
+        }
     }
 
     protected void addMobSpawner(WorldGenLevel worldIn, BlockPos position, int type, double chance) {

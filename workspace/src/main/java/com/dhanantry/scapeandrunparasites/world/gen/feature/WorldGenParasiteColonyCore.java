@@ -1,111 +1,114 @@
 package com.dhanantry.scapeandrunparasites.world.gen.feature;
 
-import com.dhanantry.scapeandrunparasites.block.BlockBiomeCore;
 import com.dhanantry.scapeandrunparasites.block.BlockColonyCore;
 import com.dhanantry.scapeandrunparasites.block.BlockParasiteRubbleDense;
 import com.dhanantry.scapeandrunparasites.block.BlockParasiteStain;
 import com.dhanantry.scapeandrunparasites.init.SRPBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * Migracion de WorldGenParasiteColonyCore a 1.20.1 (Feature).
  */
-public class WorldGenParasiteColonyCore extends Feature<NoneFeatureConfiguration> {
+public class WorldGenParasiteColonyCore extends WorldGenParasiteColonyBase {
     public WorldGenParasiteColonyCore() {
-        super(NoneFeatureConfiguration.CODEC);
+        super();
+    }
+
+    public WorldGenParasiteColonyCore(boolean notify) {
+        super(notify, 1);
     }
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
-        net.minecraft.util.RandomSource rand = context.random();
+        RandomSource rand = context.random();
         BlockPos position = context.origin();
         int core = 1;
-        this.placeDirt(level, position.below());
-        this.placeCore(level, position, core);
-        BlockPos helper = position;
-        for (int i = 0; i <= 3; ++i) {
-            helper = this.directionToGrow(position, i, false);
-            if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                this.placeTrunk(level, helper.below());
-            }
-            this.placeTrunk(level, helper);
-            BlockPos rootH = helper;
-            for (int o = 0; o < 2; ++o) {
-                helper = (o == 0) ? this.directionToGrow(rootH, (i + 1) % 4, false) : this.directionToGrow(rootH, (i + 3) % 4, false);
-                if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                    this.placeTrunk(level, helper.below());
+        switch (core) {
+            case 1: {
+                this.placeDirt(level, position.below());
+                this.placeCore(level, position, core);
+                BlockPos helper = position;
+                for (int i = 0; i <= 3; ++i) {
+                    int o;
+                    helper = this.directionToGrow(position, i, false);
+                    if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
+                        this.placeTrunk(level, helper.below());
+                    }
+                    this.placeTrunk(level, helper);
+                    BlockPos rootH = helper;
+                    for (o = 0; o < 2; ++o) {
+                        helper = o == 0 ? this.directionToGrow(rootH, (i + 1) % 4, false) : this.directionToGrow(rootH, (i + 3) % 4, false);
+                        if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
+                            this.placeTrunk(level, helper.below());
+                        }
+                        this.placeTrunk(level, helper);
+                    }
+                    helper = this.directionToGrow(rootH, i, false);
+                    if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
+                        this.placeTrunk(level, helper.below());
+                    }
+                    this.placeTrunk(level, helper);
+                    rootH = helper;
+                    for (o = 0; o < 2; ++o) {
+                        helper = o == 0 ? this.directionToGrow(rootH, (i + 1) % 4, false) : this.directionToGrow(rootH, (i + 3) % 4, false);
+                        if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
+                            this.placeTrunk(level, helper.below());
+                        }
+                        this.placeTrunk(level, helper);
+                    }
+                    helper = this.directionToGrow(rootH, i, false);
+                    if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
+                        this.placeTrunk(level, helper.below());
+                    }
+                    this.placeTrunk(level, helper);
                 }
-                this.placeTrunk(level, helper);
+                position = position.above();
+                this.placeTrunk(level, position);
+                this.placePeri(level, position);
+                position = position.above();
+                this.placeTrunk(level, position);
+                break;
             }
-            helper = this.directionToGrow(rootH, i, false);
-            if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                this.placeTrunk(level, helper.below());
+            case 2: {
+                break;
             }
-            this.placeTrunk(level, helper);
-            rootH = helper;
-            for (int o = 0; o < 2; ++o) {
-                helper = (o == 0) ? this.directionToGrow(rootH, (i + 1) % 4, false) : this.directionToGrow(rootH, (i + 3) % 4, false);
-                if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                    this.placeTrunk(level, helper.below());
-                }
-                this.placeTrunk(level, helper);
+            case 3: {
+                break;
             }
-            helper = this.directionToGrow(rootH, i, false);
-            if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                this.placeTrunk(level, helper.below());
-            }
-            this.placeTrunk(level, helper);
         }
-        position = position.above();
-        this.placeTrunk(level, position);
-        this.placePeri(level, position);
-        position = position.above();
-        this.placeTrunk(level, position);
         return true;
     }
 
-    private void placeTen(WorldGenLevel level, BlockPos pos) {
-        level.setBlock(pos, SRPBlocks.ParasiteStain.get().defaultBlockState(), 3);
+    private void placeTen(WorldGenLevel worldIn, BlockPos pos) {
+        worldIn.setBlock(pos, SRPBlocks.ParasiteStain.get().defaultBlockState()
+                .setValue(BlockParasiteStain.VARIANT, BlockParasiteStain.EnumType.FEELER), 3);
     }
 
-    private void placeTrunk(WorldGenLevel level, BlockPos pos) {
-        level.setBlock(pos, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState(), 3);
+    private void placeTrunk(WorldGenLevel worldIn, BlockPos pos) {
+        worldIn.setBlock(pos, SRPBlocks.ParasiteRubbleDense.get().defaultBlockState()
+                .setValue(BlockParasiteRubbleDense.VARIANT, BlockParasiteRubbleDense.EnumType.COLONY), 3);
     }
 
-    private void placeCore(WorldGenLevel level, BlockPos pos, int stage) {
-        level.setBlock(pos, SRPBlocks.BiomeHeart.get().defaultBlockState().setValue(BlockBiomeCore.ACTIVE, stage), 3);
+    private void placeCore(WorldGenLevel worldIn, BlockPos pos, int stage) {
+        worldIn.setBlock(pos, SRPBlocks.ColonyHeart.get().defaultBlockState()
+                .setValue(BlockColonyCore.ACTIVE, stage), 3);
     }
 
-    private void placeDirt(WorldGenLevel level, BlockPos pos) {
-        level.setBlock(pos, SRPBlocks.ParasiteStain.get().defaultBlockState(), 3);
+    private void placeDirt(WorldGenLevel worldIn, BlockPos pos) {
+        worldIn.setBlock(pos, SRPBlocks.ParasiteStain.get().defaultBlockState(), 3);
     }
 
-    private void placePeri(WorldGenLevel level, BlockPos position) {
-        BlockPos helper = position;
-        for (int i = 0; i <= 3; ++i) {
-            helper = this.directionToGrow(position, i, false);
-            if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                this.placeTrunk(level, helper.below());
-            }
-            this.placeTrunk(level, helper);
-            BlockPos rootH = helper;
-            for (int o = 0; o < 2; ++o) {
-                helper = (o == 0) ? this.directionToGrow(rootH, (i + 1) % 4, false) : this.directionToGrow(rootH, (i + 3) % 4, false);
-                if (!level.getBlockState(helper.below()).isCollisionShapeFullBlock(level, helper.below())) {
-                    this.placeTrunk(level, helper.below());
-                }
-                this.placeTrunk(level, helper);
-            }
-        }
+    private void placeLiquid(WorldGenLevel worldIn, BlockPos pos) {
+        worldIn.setBlock(pos, SRPBlocks.DeadBlood.get().defaultBlockState(), 3);
     }
 
-    private BlockPos getDirectionRoot(BlockPos center, int direction, int times) {
+    protected BlockPos getDirectionRoot(BlockPos center, int direction, int times) {
         switch (direction) {
             case 0: return center.north(times);
             case 1: return center.east(times);
@@ -114,15 +117,49 @@ public class WorldGenParasiteColonyCore extends Feature<NoneFeatureConfiguration
         }
     }
 
-    private BlockPos directionToGrow(BlockPos atm, int choice, boolean sideCurse) {
+    private BlockPos placeColumn(WorldGenLevel worldIn, BlockPos pos, int in, RandomSource rand, double extraChance) {
+        int current;
+        int atm = current = pos.getY();
+        int times = 0;
+        BlockPos newPos = pos;
+        while (current < atm + in) {
+            this.placeTen(worldIn, newPos);
+            newPos = newPos.below();
+            ++current;
+            ++times;
+        }
+        this.placeTen(worldIn, newPos);
+        return newPos;
+    }
+
+    private void placePeri(WorldGenLevel worldIn, BlockPos position) {
+        BlockPos helper = position;
+        for (int i = 0; i <= 3; ++i) {
+            helper = this.directionToGrow(position, i, false);
+            if (!worldIn.getBlockState(helper.below()).isCollisionShapeFullBlock(worldIn, helper.below())) {
+                this.placeTrunk(worldIn, helper.below());
+            }
+            this.placeTrunk(worldIn, helper);
+            BlockPos rootH = helper;
+            for (int o = 0; o < 2; ++o) {
+                helper = o == 0 ? this.directionToGrow(rootH, (i + 1) % 4, false) : this.directionToGrow(rootH, (i + 3) % 4, false);
+                if (!worldIn.getBlockState(helper.below()).isCollisionShapeFullBlock(worldIn, helper.below())) {
+                    this.placeTrunk(worldIn, helper.below());
+                }
+                this.placeTrunk(worldIn, helper);
+            }
+        }
+    }
+
+    protected BlockPos directionToGrow(BlockPos atm, int choice, boolean sideCurse) {
         if (sideCurse) {
             switch (choice) {
                 case 0: return atm.north().east();
                 case 1: return atm.north().west();
-                case 10: return atm.east().north();
-                case 11: return atm.east().south();
-                case 20: return atm.south().east();
-                case 21: return atm.south().west();
+                case 10: return atm.east().south();
+                case 11: return atm.east().north();
+                case 20: return atm.south().west();
+                case 21: return atm.south().east();
                 case 30: return atm.west().north();
                 default: return atm.west().south();
             }
@@ -135,23 +172,6 @@ public class WorldGenParasiteColonyCore extends Feature<NoneFeatureConfiguration
         }
     }
 
-    private BlockPos placeColumn(WorldGenLevel level, BlockPos pos, int in, net.minecraft.util.RandomSource rand, double extraChance) {
-        int current;
-        int atm = current = pos.getY();
-        int times = 0;
-        BlockPos newPos = pos;
-        while (current < atm + in) {
-            this.placeTen(level, newPos);
-            newPos = newPos.below();
-            ++current;
-            ++times;
-        }
-        this.placeTen(level, newPos);
-        return newPos;
-    }
-
-    private boolean isReplaceable(WorldGenLevel level, BlockPos pos) {
-        net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
-        return state.isAir() || state.canBeReplaced();
+    private void positionSides(int choice) {
     }
 }
