@@ -58,6 +58,15 @@ public abstract class EntityParasiteBase extends Monster {
     protected ArrayList<Integer> resistanceI = new ArrayList<>();
     /** True si la entidad nacio de una colonia (1.12.2: EntityPMalleable.colonySpawned). */
     public boolean colonySpawned = false;
+    /* Adaptacion (1.12.2 EntityPMalleable): parametros por especie + estado. */
+    protected float pointReduction = 0.1f;
+    protected int pointCap = 10;
+    protected int DamageTypeCap = 5;
+    protected double chanceLearn = 0.5;
+    protected double chanceLearnFire = 0.0;
+    protected float adaptationCap = 1.0f;
+    protected int newDamageCooldown = 0;
+    protected int onFireA = 0;
     protected byte type = 0;
     protected int damageCap = 1;
     protected float MiniDamage = 0.0f;
@@ -235,15 +244,107 @@ public abstract class EntityParasiteBase extends Monster {
         if (damage == null || damage.isEmpty()) {
             return;
         }
-        for (int i = 0; i < this.resistanceS.size(); ++i) {
-            if (!this.resistanceS.get(i).equals(damage)) continue;
-            this.resistanceI.set(i, this.resistanceI.get(i) + 1);
+        if (this.onFireA > 0 || this.newDamageCooldown > 0) {
             return;
         }
-        // DamageTypeCap por defecto de EntityPMalleable (5 tipos).
-        if (this.resistanceS.size() < 5) {
+        boolean added = true;
+        for (int i = 0; i < this.resistanceS.size(); ++i) {
+            if (!this.resistanceS.get(i).equals(damage)) continue;
+            int value = this.resistanceI.get(i) + 1;
+            this.resistanceI.set(i, value);
+            added = false;
+            if (value > this.pointCap) {
+                break;
+            }
+            this.particleStatus((byte) 5);
+            break;
+        }
+        if (added) {
+            if (this.resistanceS.size() >= this.DamageTypeCap) {
+                return;
+            }
             this.resistanceS.add(damage);
             this.resistanceI.add(1);
+            this.particleStatus((byte) 5);
+        }
+        this.newDamageCooldown = com.dhanantry.scapeandrunparasites.util.config.SRPConfig.adaptationNewDamageCooldon;
+    }
+
+    /** Suma {@code points} puntos a una resistencia (herencia de colonia). */
+    public void addResistance(String damage, int points) {
+        if (damage == null || damage.isEmpty() || points <= 0) {
+            return;
+        }
+        for (int i = 0; i < this.resistanceS.size(); ++i) {
+            if (!this.resistanceS.get(i).equals(damage)) continue;
+            this.resistanceI.set(i, Math.min(this.resistanceI.get(i) + points, this.pointCap));
+            return;
+        }
+        if (this.resistanceS.size() < this.DamageTypeCap) {
+            this.resistanceS.add(damage);
+            this.resistanceI.add(Math.min(points, this.pointCap));
+        }
+    }
+
+    /**
+     * Port de EntityPMalleable.hasResistance: devuelve los puntos de resistencia
+     * efectivos para ese tipo de dano (aprende con probabilidad chanceLearn) y
+     * marca la entidad como adaptada para las particulas/sonidos.
+     */
+    public int hasResistance(String damage, byte type) {
+        if (damage == null || damage.isEmpty()) {
+            return 0;
+        }
+        if (this.hasEffect(com.dhanantry.scapeandrunparasites.init.SRPPotions.RES_E.get()) || this.isDeadOrDying()) {
+            return 0;
+        }
+        if (this.DamageTypeCap <= 0) {
+            return 0;
+        }
+        if (this.getRandom().nextDouble() < this.getChanceLearn()) {
+            this.addResistance(damage);
+        }
+        for (int i = 0; i < this.resistanceS.size(); ++i) {
+            if (!this.resistanceS.get(i).equals(damage)) continue;
+            int value = this.resistanceI.get(i);
+            this.madeRng2 = (byte) (value <= this.pointCap ? 1 : 2);
+            return Math.min(value, this.pointCap);
+        }
+        return 0;
+    }
+
+    /** Probabilidad de aprender, con bonus por dimension (SRPConfig.adaptationDimStrong). */
+    private double getChanceLearn() {
+        double bonus = 0.0;
+        if (com.dhanantry.scapeandrunparasites.util.config.SRPConfig.adaptationDimStrong.length > 0) {
+            int dim = com.dhanantry.scapeandrunparasites.world.SRPSaveData.dimensionId(this.level());
+            String[] here;
+            for (int i = 0; i < com.dhanantry.scapeandrunparasites.util.config.SRPConfig.adaptationDimStrong.length; ++i) {
+                here = com.dhanantry.scapeandrunparasites.util.config.SRPConfig.adaptationDimStrong[i].split(";");
+                if (here.length < 2) continue;
+                try {
+                    if (Integer.parseInt(here[0]) != dim) continue;
+                    bonus = Double.parseDouble(here[1]);
+                } catch (NumberFormatException ignored) {
+                    continue;
+                }
+                break;
+            }
+        }
+        return this.chanceLearn + this.chanceLearn * bonus;
+    }
+
+    /** Elimina {@code value} puntos de todas las resistencias (1.12.2: removeAllResistance). */
+    public void removeAllResistance(int value) {
+        for (int i = 0; i < this.resistanceI.size(); ++i) {
+            int remaining = this.resistanceI.get(i) - value;
+            if (remaining <= 0) {
+                this.resistanceI.remove(i);
+                this.resistanceS.remove(i);
+                --i;
+                continue;
+            }
+            this.resistanceI.set(i, remaining);
         }
     }
 
@@ -252,7 +353,15 @@ public abstract class EntityParasiteBase extends Monster {
 
     // Stubs para logica compleja (se migran en lotes posteriores)
     @Override
-    public void tick() { super.tick(); }
+    public void tick() {
+        super.tick();
+        if (this.newDamageCooldown > 0) {
+            --this.newDamageCooldown;
+        }
+        if (this.onFireA > 0) {
+            --this.onFireA;
+        }
+    }
     public void onLivingUpdate() {
         ++this.srpTicks;
         if (this.isNoAi()) {
@@ -542,6 +651,34 @@ public abstract class EntityParasiteBase extends Monster {
     public boolean isPushedByFluid() { return true; }
 
     @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(
+            net.minecraft.world.level.ServerLevelAccessor levelAccessor,
+            net.minecraft.world.DifficultyInstance difficulty,
+            net.minecraft.world.entity.MobSpawnType reason,
+            @javax.annotation.Nullable net.minecraft.world.entity.SpawnGroupData spawnData,
+            @javax.annotation.Nullable net.minecraft.nbt.CompoundTag dataTag) {
+        net.minecraft.world.entity.SpawnGroupData data =
+                super.finalizeSpawn(levelAccessor, difficulty, reason, spawnData, dataTag);
+        // Herencia de adaptacion: los parasitos que nacen dentro de una colonia
+        // arrancan con las resistencias globales aprendidas por esa colonia.
+        if (!this.level().isClientSide
+                && com.dhanantry.scapeandrunparasites.util.config.SRPConfigWorld.coloniesActivated
+                && com.dhanantry.scapeandrunparasites.util.ParasiteEventWorld.numberofColonies(this.level()) > 0
+                && com.dhanantry.scapeandrunparasites.util.ParasiteEventWorld.rangeOfColony(this.level(), this.blockPosition(), true) != null) {
+            this.colonySpawned = true;
+            com.dhanantry.scapeandrunparasites.world.SRPWorldData worldData =
+                    com.dhanantry.scapeandrunparasites.world.SRPWorldData.get(this.level());
+            java.util.ArrayList<String> types = worldData.getAdaptationS();
+            java.util.ArrayList<Integer> points = worldData.getAdaptationI();
+            int inherited = Math.min(types.size(), points.size());
+            for (int i = 0; i < inherited; ++i) {
+                this.addResistance(types.get(i), points.get(i));
+            }
+        }
+        return data;
+    }
+
+    @Override
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
         if (this.level().isClientSide) {
             return false;
@@ -564,6 +701,9 @@ public abstract class EntityParasiteBase extends Monster {
             super.hurt(source, amount);
         }
         if (source == this.damageSources().inFire() || source == this.damageSources().onFire()) {
+            if (this.getRandom().nextDouble() < this.chanceLearnFire) {
+                this.onFireA = SRPConfig.fireTickWindow;
+            }
             if (!this.isInvulnerableTo(source)) {
                 if (this.getRandom().nextInt(5) == 0 && !this.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE)) {
                     this.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.dhanantry.scapeandrunparasites.init.SRPPotions.RAGE_E.get(), 200, 1));
@@ -600,13 +740,11 @@ public abstract class EntityParasiteBase extends Monster {
             damageName = source.getMsgId();
             naniDesu = 3;
         }
-        // 1.12.2 EntityPMalleable.hasResistance registraba el tipo de dano (con
-        // probabilidad chanceLearn). Aqui solo se registra para que checkColony
-        // pueda aprender al morir; la reduccion de dano por adaptacion sigue TODO.
-        if (!damageName.isEmpty()
-                && !this.hasEffect(com.dhanantry.scapeandrunparasites.init.SRPPotions.RES_E.get())
-                && this.getRandom().nextDouble() < 0.5) {
-            this.addResistance(damageName);
+        // 1.12.2 EntityPMalleable.hasResistance: aprende (chanceLearn) y devuelve
+        // los puntos de resistencia del tipo de dano recibido.
+        float resistancePoints = 0.0f;
+        if (!damageName.isEmpty()) {
+            resistancePoints = this.hasResistance(damageName, (byte) naniDesu);
         }
         if (flagWeak) {
             switch (naniDesu) {
@@ -631,6 +769,13 @@ public abstract class EntityParasiteBase extends Monster {
                         amount *= Float.parseFloat(here[1]);
                     }
                     break;
+            }
+        }
+        if (resistancePoints > 0.0f) {
+            float adaptationBonus = resistancePoints * this.pointReduction * amount;
+            amount = Math.max(amount - adaptationBonus * this.adaptationCap, 0.0f);
+            if (adaptationBonus != 0.0f && amount != 0.0f) {
+                this.particleStatus((byte) 9);
             }
         }
         if (flagCap) {

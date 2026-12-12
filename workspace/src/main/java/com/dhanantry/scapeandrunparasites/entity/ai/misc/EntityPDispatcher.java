@@ -40,14 +40,9 @@ public abstract class EntityPDispatcher extends com.dhanantry.scapeandrunparasit
     public boolean canGrowTo = true;
     private int bombC = 0;
 
-    // Config-ish fields
-    public int pointCap = 0;
-    public double pointReduction = 0.0;
-    public double chanceLearn = 0.0;
-    public double chanceLearnFire = 0.0;
-    public int DamageTypeCap = 0;
-    public int damageCap = 1;
-    public int valueEvDeath = 0;
+    // Config-ish fields (pointCap/pointReduction/chanceLearn/DamageTypeCap/
+    // damageCap/valueEvDeath viven en EntityParasiteBase; aqui no se redeclaran
+    // para evitar shadowing).
     public double buried = 0.0;
     public double buriedT = 0.0;
 
