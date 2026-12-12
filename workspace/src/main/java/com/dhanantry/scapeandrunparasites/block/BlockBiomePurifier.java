@@ -1,6 +1,8 @@
 package com.dhanantry.scapeandrunparasites.block;
 
 import com.dhanantry.scapeandrunparasites.init.SRPBlocks;
+import com.dhanantry.scapeandrunparasites.network.SRPNetwork;
+import com.dhanantry.scapeandrunparasites.network.SRPPacketParticle;
 import com.dhanantry.scapeandrunparasites.util.ParasiteEventWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -38,7 +40,12 @@ public class BlockBiomePurifier extends BlockBase
         }
         ParasiteEventWorld.killBiome(level, pos, 16);
         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-        // TODO: sistema de particulas migrado en otro lote (SRPPacketParticle)
+        try {
+            SRPNetwork.toAll(new SRPPacketParticle(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5,
+                    0.5f, 0.5f, (byte) 2));
+        } catch (Exception ignored) {
+            // sin red disponible: la purificacion ya se aplico
+        }
         return InteractionResult.CONSUME;
     }
 

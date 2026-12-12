@@ -1,6 +1,8 @@
 package com.dhanantry.scapeandrunparasites.block;
 
 import com.dhanantry.scapeandrunparasites.init.SRPBlocks;
+import com.dhanantry.scapeandrunparasites.network.SRPNetwork;
+import com.dhanantry.scapeandrunparasites.network.SRPPacketParticle;
 import com.dhanantry.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.dhanantry.scapeandrunparasites.world.SRPSaveData;
 import net.minecraft.core.BlockPos;
@@ -60,7 +62,11 @@ public class BlockEvolutionLure extends BlockBase implements IMetaName
             level.setBlockAndUpdate(pos.north(3).west(3), Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(pos.south(3).east(3), Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(pos.south(3).west(3), Blocks.AIR.defaultBlockState());
-            // TODO: sistema de particulas migrado en otro lote (SRPPacketParticle)
+            // Nubes de "consumo" en las cuatro esquinas (tipo 2 de SRPPacketParticle).
+            sendParticles(level, pos.north(3).east(3));
+            sendParticles(level, pos.north(3).west(3));
+            sendParticles(level, pos.south(3).east(3));
+            sendParticles(level, pos.south(3).west(3));
             player.displayClientMessage(Component.translatable("message.srparasites.lurec"), true);
             switch (variant) {
                 case EIGHT:
@@ -155,8 +161,23 @@ public class BlockEvolutionLure extends BlockBase implements IMetaName
             }
         }
         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-        // TODO: sistema de particulas migrado en otro lote (SRPPacketParticle)
+        for (int i = 0; i <= 3; ++i) {
+            sendParticles(level, pos);
+        }
         return InteractionResult.CONSUME;
+    }
+
+    /** Emite el efecto de particulas del senuelo (tipo 2) en la posicion dada. */
+    private static void sendParticles(Level level, BlockPos target) {
+        if (level.isClientSide) {
+            return;
+        }
+        try {
+            SRPNetwork.toAll(new SRPPacketParticle(target.getX() + 0.5, target.getY(), target.getZ() + 0.5,
+                    0.5f, 0.5f, (byte) 2));
+        } catch (Exception ignored) {
+            // sin red disponible: el bloque ya cumplio su efecto
+        }
     }
 
     @Override

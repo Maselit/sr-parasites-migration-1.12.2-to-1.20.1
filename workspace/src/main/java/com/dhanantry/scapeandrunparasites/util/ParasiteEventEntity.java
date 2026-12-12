@@ -11,6 +11,8 @@ import com.dhanantry.scapeandrunparasites.entity.projectile.EntityDropPod;
 import com.dhanantry.scapeandrunparasites.entity.projectile.EntityProjectileBiomass;
 import com.dhanantry.scapeandrunparasites.init.SRPBlocks;
 import com.dhanantry.scapeandrunparasites.init.SRPPotions;
+import com.dhanantry.scapeandrunparasites.network.SRPNetwork;
+import com.dhanantry.scapeandrunparasites.network.SRPPacketParticle;
 import com.dhanantry.scapeandrunparasites.util.config.SRPConfig;
 import com.dhanantry.scapeandrunparasites.util.config.SRPConfigSystems;
 import com.dhanantry.scapeandrunparasites.util.config.SRPConfigWorld;
@@ -550,9 +552,16 @@ public class ParasiteEventEntity {
             return;
         }
         data.addGlobalResistance(da);
-        // TODO: SRPPacketParticle (tipo 4) no esta migrado; se aproxima con el
-        // evento visual de entidad. La logica de datos (resistencia global) si es real.
-        in.particleStatus((byte) 4);
+        // Marcador visual de colonia (tipo 4 en SRPPacketParticle): 24 nubes
+        // verdes alrededor del parasito que murio.
+        if (!world.isClientSide) {
+            try {
+                SRPNetwork.toAll(new SRPPacketParticle(in.getX(), in.getY(), in.getZ(),
+                        in.getBbWidth(), in.getBbHeight(), (byte) 4));
+            } catch (Exception ignored) {
+                // sin red disponible: la logica de datos ya se aplico
+            }
+        }
     }
 
     /**

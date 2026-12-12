@@ -40,9 +40,23 @@ public class SRPNetwork
             SRPPacketEntityBodyDead::encode,
             SRPPacketEntityBodyDead::decode,
             SRPPacketEntityBodyDead::handle);
+        CHANNEL.registerMessage(id++, SRPPacketParticle.class,
+            SRPPacketParticle::encode,
+            SRPPacketParticle::decode,
+            SRPPacketParticle::handle);
     }
 
     public static void toDimension(ServerLevel level, SRPPacketBiomeChange msg) {
+        CHANNEL.send(PacketDistributor.DIMENSION.with(() -> level.dimension()), msg);
+    }
+
+    /** Equivalente a SRPMain.network.sendToAll(...) de 1.12.2. */
+    public static void toAll(SRPPacketParticle msg) {
+        CHANNEL.send(PacketDistributor.ALL.noArg(), msg);
+    }
+
+    /** Envia el efecto de particulas solo a los jugadores de esa dimension. */
+    public static void toDimension(ServerLevel level, SRPPacketParticle msg) {
         CHANNEL.send(PacketDistributor.DIMENSION.with(() -> level.dimension()), msg);
     }
 }

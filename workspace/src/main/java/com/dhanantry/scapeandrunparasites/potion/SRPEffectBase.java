@@ -5,6 +5,7 @@ import com.dhanantry.scapeandrunparasites.client.particle.ParticleSpawner;
 import com.dhanantry.scapeandrunparasites.client.particle.SRPEnumParticle;
 import com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityParasiteBase;
 import com.dhanantry.scapeandrunparasites.init.SRPPotions;
+import com.dhanantry.scapeandrunparasites.network.SRPNetwork;
 import com.dhanantry.scapeandrunparasites.network.SRPPacketParticle;
 import com.dhanantry.scapeandrunparasites.util.ParasiteEventEntity;
 import com.dhanantry.scapeandrunparasites.util.config.SRPConfigSystems;
@@ -191,8 +192,19 @@ public class SRPEffectBase extends MobEffect {
                 break;
             }
         }
-        if (particle) {
-            // SRPMain.network.sendToAll(new SRPPacketParticle(...)) - stub
+        if (particle && !entity.level().isClientSide) {
+            // COTH "dehiding": estallido de salpicaduras (tipo 1) sobre la victima.
+            try {
+                SRPPacketParticle packet = new SRPPacketParticle(entity.getX(), entity.getY(), entity.getZ(),
+                        entity.getBbWidth(), entity.getBbHeight(), (byte) 1);
+                if (entity.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                    SRPNetwork.toDimension(serverLevel, packet);
+                } else {
+                    SRPNetwork.toAll(packet);
+                }
+            } catch (Exception ignored) {
+                // sin red disponible: el efecto de la pocion ya se aplico
+            }
         }
     }
     private void effectPrey(net.minecraft.world.entity.LivingEntity entity, int amplifier) {
