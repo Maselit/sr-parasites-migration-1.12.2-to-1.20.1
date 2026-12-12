@@ -40,11 +40,235 @@ public class ParasiteEventEntity {
     public static boolean alertOthers(EntityParasiteBase self, net.minecraft.world.entity.LivingEntity target, net.minecraft.world.level.Level world, int type) { return false; }
     public static void spawnBeckon(Level world, net.minecraft.world.damagesource.DamageSource cause, EntityParasiteBase self) { }
     public static void leaveScent(Level world, net.minecraft.world.damagesource.DamageSource cause, EntityParasiteBase self) { }
-    public static boolean checkEntity(LivingEntity entity, String[] list, boolean white) { return false; }
-    public static boolean checkName(String name, String[] list, boolean white) { return false; }
-    public static void spawnInsider(Entity entity, Level world, net.minecraft.nbt.CompoundTag tags) { }
-    public static boolean convertEntity(LivingEntity entity, net.minecraft.nbt.CompoundTag tags, boolean flag, Object parasite) { return false; }
-    public static boolean convertEntityFeral(LivingEntity entity, net.minecraft.nbt.CompoundTag tags, boolean flag, Object parasite) { return false; }
+    public static boolean checkEntity(LivingEntity entity, String[] list, boolean inverted) {
+        net.minecraft.resources.ResourceLocation key =
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        if (key == null) {
+            return false;
+        }
+        return checkName(key.toString(), list, inverted);
+    }
+
+    public static boolean checkName(String name, String[] list, boolean inverted) {
+        boolean inv = false;
+        if (list != null && list.length != 0) {
+            if (inverted) {
+                inv = true;
+                for (String s : list) {
+                    if (s != null && name.contains(s)) {
+                        return false;
+                    }
+                }
+            } else {
+                for (String s : list) {
+                    if (s != null && name.contains(s)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return inv;
+    }
+
+    /** Port 1.12.2: convierte al portador en una forma incompleta (InhooS/InhooM). */
+    public static void spawnInsider(Entity entity, Level world, net.minecraft.nbt.CompoundTag tags) {
+        if (!com.dhanantry.scapeandrunparasites.util.config.SRPConfigMobs.inhooSEnabled
+                || !com.dhanantry.scapeandrunparasites.util.config.SRPConfigMobs.inhooMEnabled) {
+            return;
+        }
+        if (!(entity instanceof LivingEntity living)) {
+            return;
+        }
+        int count = 0;
+        if (world instanceof ServerLevel serverLevel) {
+            for (Entity other : serverLevel.getAllEntities()) {
+                if (other instanceof com.dhanantry.scapeandrunparasites.entity.monster.crude.EntityInhooS
+                        || other instanceof com.dhanantry.scapeandrunparasites.entity.monster.crude.EntityInhooM) {
+                    ++count;
+                }
+            }
+        }
+        if (count > SRPConfig.incompleteCap) {
+            living.discard();
+            return;
+        }
+        if (!tags.contains("srpcothimmunity")) {
+            return;
+        }
+        int key = tags.getInt("srpcothimmunity");
+        if (key == 0) {
+            living.removeEffect(SRPPotions.COTH_E.get());
+            return;
+        }
+        living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 100, 3, false, false));
+        if (!world.isClientSide) {
+            SRPNetwork.toAll(new SRPPacketParticle(living.getX(), living.getY(), living.getZ(),
+                    living.getBbWidth(), living.getBbHeight(), (byte) 1));
+        }
+        tags.putInt("srpcothimmunity", ++key);
+        if (key < 3) {
+            return;
+        }
+        float mass = living.getBbWidth() * living.getBbWidth() * living.getBbHeight();
+        EntityParasiteBase out = mass > 0.517
+                ? com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYINHOOM.get().create(world)
+                : com.dhanantry.scapeandrunparasites.init.SRPEntities.ENTITYINHOOS.get().create(world);
+        if (out == null) {
+            return;
+        }
+        out.moveTo(living.getX(), living.getY(), living.getZ(), living.getYRot(), living.getXRot());
+        living.discard();
+        world.addFreshEntity(out);
+        world.levelEvent(1026, out.blockPosition(), 0);
+        out.particleStatus((byte) 7);
+        out.cannotDespawn(SRPConfig.convertedDespawn);
+    }
+
+    public static boolean convertEntity(LivingEntity entity, net.minecraft.nbt.CompoundTag tags, boolean ignoreKey, String[] list) {
+        if (entity == null) {
+            return false;
+        }
+        Level world = entity.level();
+        if (!world.isClientSide) {
+            byte phase = com.dhanantry.scapeandrunparasites.world.SRPSaveData.get(world)
+                    .getEvolutionPhase(com.dhanantry.scapeandrunparasites.world.SRPSaveData.dimensionId(world));
+            if (phase >= SRPConfigSystems.evolutionFeralNoSim && convertBody(entity, tags, true, list, true)) {
+                return true;
+            }
+        }
+        return convertBody(entity, tags, ignoreKey, list, false);
+    }
+
+    public static boolean convertEntityFeral(LivingEntity entity, net.minecraft.nbt.CompoundTag tags, boolean ignoreKey, String[] list) {
+        if (entity == null) {
+            return false;
+        }
+        return convertBody(entity, tags, ignoreKey, list, true);
+    }
+
+    /**
+     * Nucleo de conversion (1.12.2 convertEntity/convertEntityFeral): aplica
+     * lentitud y particula, incrementa srpcothimmunity, busca el nombre del mob
+     * en la lista y sustituye la entidad por la version parasitaria/feral.
+     */
+    private static boolean convertBody(LivingEntity entity, net.minecraft.nbt.CompoundTag tags, boolean ignoreKey,
+                                       String[] list, boolean preferFeral) {
+        if (entity == null) {
+            return false;
+        }
+        if (!tags.contains("srpcothimmunity")) {
+            return false;
+        }
+        Level world = entity.level();
+        int key = tags.getInt("srpcothimmunity");
+        if (key == 0 && !ignoreKey) {
+            entity.removeEffect(SRPPotions.COTH_E.get());
+            return false;
+        }
+        entity.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 100, 3, false, false));
+        if (!world.isClientSide) {
+            SRPNetwork.toAll(new SRPPacketParticle(entity.getX(), entity.getY(), entity.getZ(),
+                    entity.getBbWidth(), entity.getBbHeight(), (byte) 1));
+        }
+        tags.putInt("srpcothimmunity", ++key);
+        if (key < 3 && !ignoreKey) {
+            return false;
+        }
+        if (world.isClientSide || list == null || list.length == 0) {
+            return false;
+        }
+        String mobname;
+        try {
+            net.minecraft.resources.ResourceLocation keyId =
+                    net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+            mobname = keyId == null ? "" : keyId.toString();
+        } catch (Exception e) {
+            spawnInsider(entity, world, tags);
+            return false;
+        }
+        boolean flag = true;
+        for (String s : list) {
+            if (s == null) {
+                continue;
+            }
+            String[] here = s.split(";");
+            if (here.length < 2) {
+                spawnInsider(entity, world, tags);
+                return false;
+            }
+            if (!here[0].equals(mobname)) {
+                continue;
+            }
+            EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(here[1]));
+            Entity outOne = type == null ? null : type.create(world);
+            if (outOne == null) {
+                spawnInsider(entity, world, tags);
+                return false;
+            }
+            if (outOne instanceof com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityPInfected infected) {
+                EntityParasiteBase feral = preferFeral ? infected.getFeral() : null;
+                if (feral != null) {
+                    infected.discard();
+                    feral.moveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
+                    if (finishConverted(world, feral, entity)) {
+                        entity.discard();
+                    }
+                    feral.particleStatus((byte) 7);
+                    feral.cannotDespawn(SRPConfig.convertedDespawn);
+                } else {
+                    com.dhanantry.scapeandrunparasites.world.SRPSaveData.get(world)
+                            .addNumberIDDataSpawn(infected.getParasiteIDRegister());
+                    infected.moveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
+                    infected.setHost(mobname);
+                    if (finishConverted(world, infected, entity)) {
+                        entity.discard();
+                    }
+                    infected.particleStatus((byte) 7);
+                    infected.cannotDespawn(SRPConfig.convertedDespawn);
+                    if (key >= 10) {
+                        infected.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                SRPPotions.EPEL_E.get(), 600, 0, false, false));
+                    }
+                }
+            } else if (outOne instanceof LivingEntity outLiving) {
+                outLiving.moveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
+                if (finishConverted(world, outLiving, entity)) {
+                    entity.discard();
+                }
+            }
+            flag = false;
+            return true;
+        }
+        if (flag && !ignoreKey) {
+            spawnInsider(entity, world, tags);
+        }
+        return false;
+    }
+
+    /** Inicializa y registra la entidad convertida, copiando nombre personalizado. */
+    private static boolean finishConverted(Level world, LivingEntity converted, LivingEntity source) {
+        try {
+            if (world instanceof ServerLevel serverLevel && converted instanceof Mob mob) {
+                mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(converted.blockPosition()),
+                        MobSpawnType.CONVERSION, null, null);
+            }
+            if (source.hasCustomName()) {
+                converted.setCustomName(source.getCustomName());
+                converted.setCustomNameVisible(source.isCustomNameVisible());
+            }
+            boolean added = world.addFreshEntity(converted);
+            if (added) {
+                world.levelEvent(1026, converted.blockPosition(), 0);
+            }
+            return added;
+        } catch (Exception e) {
+            com.dhanantry.scapeandrunparasites.SRPMain.LOGGER.error("Failed to convert entity", e);
+            converted.discard();
+            return false;
+        }
+    }
     public static boolean hijackEntity(LivingEntity entity, String parasite) { return false; }
     public static net.minecraft.core.BlockPos getFloor(net.minecraft.world.level.LevelAccessor world, net.minecraft.core.BlockPos pos, int max) {
         if (max <= 0) return null;

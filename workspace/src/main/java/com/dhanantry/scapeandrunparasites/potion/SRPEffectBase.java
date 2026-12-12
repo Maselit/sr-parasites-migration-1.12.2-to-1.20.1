@@ -26,7 +26,12 @@ public class SRPEffectBase extends MobEffect {
         this.icon = new net.minecraft.resources.ResourceLocation("srparasites", "textures/gui/potion_" + name + ".png");
     }
 
-    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+    @Override
+    public boolean isDurationEffectTick(int duration, int amplifier) {
+        return this.srpShouldTick(duration, amplifier);
+    }
+
+    private boolean srpShouldTick(int duration, int amplifier) {
         if (this == SRPPotions.BLEED_E.get() || this == SRPPotions.EPEL_E.get() || this == SRPPotions.DLER_E.get() || this == SRPPotions.CORRO_E.get() || this == SRPPotions.FOSTER_E.get()) {
             int j = 25 >> amplifier;
             if (j > 0) {
